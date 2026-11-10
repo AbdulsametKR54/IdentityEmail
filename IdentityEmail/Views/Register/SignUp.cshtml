@@ -1,0 +1,25 @@
+﻿@model UserRegisterViewModal
+@{
+	Layout = null;
+}
+
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container">
+	<br /><br />
+	<form method="post">
+		<label>Adınız</label>
+		<input type="text" asp-for="Name" class="form-control" />
+		<label>Soyadınız</label>
+		<input type="text" asp-for="Surname" class="form-control" />		
+		<label>Kullanıcı Adınız</label>
+		<input type="text" asp-for="Username" class="form-control" />
+		<label>Email Adresiniz</label>
+		<input type="text" asp-for="Email" class="form-control" />
+		<label>Şifre</label>
+		<input type="password" asp-for="Password" class="form-control" />
+		<label>Şifre Tekrar</label>
+		<input type="password" asp-for="ConfirmPassword" class="form-control" />
+		<button class="btn btn-info">Kullanıcıyı oluştur</button>
+	</form>
+</div>
