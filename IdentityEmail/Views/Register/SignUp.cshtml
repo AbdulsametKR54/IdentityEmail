@@ -1,25 +1,282 @@
 ﻿@model UserRegisterViewModal
 @{
-	Layout = null;
+    Layout = null;
 }
 
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kayıt Ol — PostaKutum</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              colors: {
+                'primary': '#2F6F6A',
+                'on-primary': '#FAF6E9',
+                'primary-hover': '#275E59',
+                'primary-container': '#E4EBDD',
+                'on-primary-container': '#2B2F33',
+                'secondary': '#5C636A',
+                'on-secondary': '#FAF6E9',
+                'secondary-container': '#ECE4CF',
+                'on-secondary-container': '#2B2F33',
+                'background': '#F3EDDC',
+                'on-background': '#2B2F33',
+                'surface': '#FAF6E9',
+                'on-surface': '#2B2F33',
+                'sidebar': '#ECE4CF',
+                'surface-container-lowest': '#FAF6E9',
+                'surface-container-low': '#ECE4CF',
+                'surface-container': '#E4EBDD',
+                'surface-container-high': '#DDD3BA',
+                'on-surface-variant': '#5C636A',
+                'outline': '#5C636A',
+                'outline-variant': '#DDD3BA',
+                'success': '#3F6E42',
+                'on-success': '#FAF6E9',
+                'success-container': '#E4EBDD',
+                'on-success-container': '#2B2F33',
+                'warning': '#8F6522',
+                'on-warning': '#FAF6E9',
+                'warning-container': '#EFE3C6',
+                'on-warning-container': '#2B2F33',
+                'error': '#A3453D',
+                'on-error': '#FAF6E9',
+                'error-container': '#F2DFDB',
+                'on-error-container': '#2B2F33',
+                'info': '#2F6F6A',
+                'on-info': '#FAF6E9',
+                'info-container': '#E4EBDD',
+                'on-info-container': '#2B2F33',
+              },
+              borderRadius: {
+                'sm': '4px',
+                'DEFAULT': '8px',
+                'md': '8px',
+                'lg': '12px',
+                'full': '9999px',
+              },
+              spacing: {
+                'gutter-xs': '4px',
+                'gutter-sm': '8px',
+                'gutter-md': '16px',
+                'gutter-lg': '24px',
+                'gutter-xl': '32px',
+                'section': '24px',
+                'page-margin': '24px',
+              },
+              fontFamily: {
+                'display': ['"Inter"', 'sans-serif'],
+                'headline': ['"Inter"', 'sans-serif'],
+                'title': ['"Inter"', 'sans-serif'],
+                'body': ['"Inter"', 'sans-serif'],
+                'label': ['"Inter"', 'sans-serif'],
+                'mono': ['"JetBrains Mono"', 'monospace'],
+              },
+              fontSize: {
+                'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+              },
+            },
+          },
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@@100..700,0..1&display=block" rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
 
-<div class="container">
-	<br /><br />
-	<form method="post">
-		<label>Adınız</label>
-		<input type="text" asp-for="Name" class="form-control" />
-		<label>Soyadınız</label>
-		<input type="text" asp-for="Surname" class="form-control" />		
-		<label>Kullanıcı Adınız</label>
-		<input type="text" asp-for="Username" class="form-control" />
-		<label>Email Adresiniz</label>
-		<input type="text" asp-for="Email" class="form-control" />
-		<label>Şifre</label>
-		<input type="password" asp-for="Password" class="form-control" />
-		<label>Şifre Tekrar</label>
-		<input type="password" asp-for="ConfirmPassword" class="form-control" />
-		<button class="btn btn-info">Kullanıcıyı oluştur</button>
-	</form>
-</div>
+        .validation-summary-valid {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+    <main class="min-h-screen flex items-center justify-center p-gutter-lg bg-background">
+        <div class="w-full max-w-lg bg-surface border border-outline-variant rounded p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+            <header class="flex flex-col items-center text-center gap-gutter-sm">
+                <div class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+                    <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mark_email_read</span>
+                </div>
+                <h1 class="font-headline text-headline-lg text-on-surface">PostaKutum'a Kayıt Ol</h1>
+                <p class="font-body text-body-md text-on-surface-variant">Kurumsal mesajlaşma hesabınızı oluşturun.</p>
+            </header>
+
+            <form method="post" id="registerForm" class="flex flex-col gap-gutter-md">
+                <!-- Genel Model Hataları -->
+                <div asp-validation-summary="ModelOnly" class="font-body text-body-sm text-error bg-error-container p-gutter-sm rounded"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <div class="flex flex-col gap-gutter-xs">
+                        <label asp-for="Name" class="font-label text-label-md text-on-surface">Ad</label>
+                        <input type="text" asp-for="Name" placeholder="Adınız" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                        <span asp-validation-for="Name" class="font-body text-body-sm text-error"></span>
+                    </div>
+                    <div class="flex flex-col gap-gutter-xs">
+                        <label asp-for="Surname" class="font-label text-label-md text-on-surface">Soyad</label>
+                        <input type="text" asp-for="Surname" placeholder="Soyadınız" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                        <span asp-validation-for="Surname" class="font-body text-body-sm text-error"></span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="Username" class="font-label text-label-md text-on-surface">Kullanıcı Adı</label>
+                    <input type="text" asp-for="Username" placeholder="kullanici.adi" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <span asp-validation-for="Username" class="font-body text-body-sm text-error"></span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="Email" class="font-label text-label-md text-on-surface">E-posta</label>
+                    <input type="email" asp-for="Email" placeholder="ad@@postakutum.com.tr" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <span asp-validation-for="Email" class="font-body text-body-sm text-error"></span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="Password" class="font-label text-label-md text-on-surface">Şifre</label>
+                    <input type="password" asp-for="Password" id="Password" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <span asp-validation-for="Password" class="font-body text-body-sm text-error"></span>
+                </div>
+
+                <!-- Canlı Şifre Kuralları Kontrol Kutusu (Tik / Ünlem) -->
+                <div class="rounded bg-surface-container-low border border-outline-variant p-gutter-md flex flex-col gap-1.5">
+                    <span class="font-label text-label-md text-on-surface">Şifre Kuralları</span>
+                    <div id="rule-length" class="flex items-center gap-gutter-xs text-on-surface-variant transition-colors">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">radio_button_unchecked</span>
+                        <span class="font-body text-body-sm">En az 8 karakter uzunluğunda olmalıdır</span>
+                    </div>
+                    <div id="rule-upper-num" class="flex items-center gap-gutter-xs text-on-surface-variant transition-colors">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">radio_button_unchecked</span>
+                        <span class="font-body text-body-sm">En az bir büyük harf ve bir rakam içermelidir</span>
+                    </div>
+                    <div id="rule-special" class="flex items-center gap-gutter-xs text-on-surface-variant transition-colors">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">radio_button_unchecked</span>
+                        <span class="font-body text-body-sm">En az bir özel karakter (!@@#$% vb.) içermelidir</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="ConfirmPassword" class="font-label text-label-md text-on-surface">Şifre Tekrar</label>
+                    <input type="password" asp-for="ConfirmPassword" id="ConfirmPassword" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <span asp-validation-for="ConfirmPassword" class="font-body text-body-sm text-error"></span>
+                    <span id="confirm-error" class="hidden font-body text-body-sm text-error">Girilen şifreler birbiriyle eşleşmiyor.</span>
+                </div>
+
+                <button type="submit" class="w-full inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover shadow-sm mt-1 transition-colors">
+                    <span class="font-label text-label-lg">Hesap Oluştur</span>
+                </button>
+            </form>
+
+            <footer class="text-center pt-gutter-sm border-t border-outline-variant">
+                <p class="font-body text-body-md text-on-surface-variant">
+                    Zaten hesabınız var mı? <a asp-controller="Login" asp-action="Index" class="font-label text-label-lg text-primary hover:underline">Giriş Yap</a>
+                </p>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        const passwordInput = document.getElementById('Password');
+        const confirmInput = document.getElementById('ConfirmPassword');
+        const confirmError = document.getElementById('confirm-error');
+        const registerForm = document.getElementById('registerForm');
+
+        const ruleLength = document.getElementById('rule-length');
+        const ruleUpperNum = document.getElementById('rule-upper-num');
+        const ruleSpecial = document.getElementById('rule-special');
+
+        function setRuleState(el, isValid, hasInput) {
+            const icon = el.querySelector('.material-symbols-outlined');
+            el.classList.remove('text-on-surface-variant', 'text-success', 'text-error');
+
+            if (!hasInput) {
+                el.classList.add('text-on-surface-variant');
+                icon.textContent = 'radio_button_unchecked';
+            } else if (isValid) {
+                el.classList.add('text-success');
+                icon.textContent = 'check_circle';
+            } else {
+                el.classList.add('text-error');
+                icon.textContent = 'error';
+            }
+        }
+
+        function checkPasswordRules(forceError = false) {
+            const val = passwordInput.value;
+            const hasInput = val.length > 0 || forceError;
+
+            const isLengthOk = val.length >= 8;
+            const isUpperNumOk = /[A-ZÇĞİÖŞÜ]/.test(val) && /[0-9]/.test(val);
+            const isSpecialOk = /[^A-Za-zÇĞİÖŞÜçğıöşü0-9]/.test(val);
+
+            setRuleState(ruleLength, isLengthOk, hasInput);
+            setRuleState(ruleUpperNum, isUpperNumOk, hasInput);
+            setRuleState(ruleSpecial, isSpecialOk, hasInput);
+
+            return isLengthOk && isUpperNumOk && isSpecialOk;
+        }
+
+        function checkPasswordMatch() {
+            const pass = passwordInput.value;
+            const confirm = confirmInput.value;
+
+            if (confirm.length === 0) {
+                confirmError.classList.add('hidden');
+                confirmInput.classList.remove('border-error', 'border-success');
+                confirmInput.classList.add('border-outline-variant');
+                return true;
+            }
+
+            if (pass !== confirm) {
+                confirmError.classList.remove('hidden');
+                confirmInput.classList.remove('border-outline-variant', 'border-success');
+                confirmInput.classList.add('border-error');
+                return false;
+            } else {
+                confirmError.classList.add('hidden');
+                confirmInput.classList.remove('border-outline-variant', 'border-error');
+                confirmInput.classList.add('border-success');
+                return true;
+            }
+        }
+
+        passwordInput.addEventListener('input', () => {
+            checkPasswordRules(false);
+            checkPasswordMatch();
+        });
+
+        confirmInput.addEventListener('input', checkPasswordMatch);
+
+        registerForm.addEventListener('submit', (e) => {
+            const rulesOk = checkPasswordRules(true);
+            const matchOk = checkPasswordMatch();
+
+            if (!rulesOk) {
+                e.preventDefault();
+                passwordInput.focus();
+            } else if (!matchOk) {
+                e.preventDefault();
+                confirmInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>

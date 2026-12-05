@@ -6,7 +6,27 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<EmailContext>();
 
-builder.Services.AddIdentity<AppUser, IdentityRole>().AddEntityFrameworkStores<EmailContext>().AddDefaultTokenProviders();
+builder.Services.AddIdentity<AppUser, IdentityRole>(o => o.User.RequireUniqueEmail = true)
+    .AddEntityFrameworkStores<EmailContext>()
+    .AddDefaultTokenProviders();
+
+// Identity kilitlenme (Lockout) ayarlarý
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10); // 10 dakika kilitli kalýr
+    options.Lockout.MaxFailedAccessAttempts = 5;                       // 5 yanlýþ denemede kilitlenir
+    options.Lockout.AllowedForNewUsers = true;                         // Yeni kullanýcýlar için de aktif
+});
+
+// Application Cookie (Beni Hatýrla & Giriþ Yolu) ayarlarý
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Login/SignIn";
+    options.LogoutPath = "/Login/LogOut";
+    options.AccessDeniedPath = "/Login/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromDays(14); // Beni Hatýrla seçiliyse 14 gün açýk kalýr
+    options.SlidingExpiration = true;               // Kullanýcý aktif oldukça süreyi yeniler
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

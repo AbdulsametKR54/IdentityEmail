@@ -1,0 +1,250 @@
+﻿@model UserRegisterViewModal
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-posta Doğrulama — PostaKutum</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              colors: {
+                'primary': '#2F6F6A',
+                'on-primary': '#FAF6E9',
+                'primary-hover': '#275E59',
+                'primary-container': '#E4EBDD',
+                'on-primary-container': '#2B2F33',
+                'secondary': '#5C636A',
+                'on-secondary': '#FAF6E9',
+                'secondary-container': '#ECE4CF',
+                'on-secondary-container': '#2B2F33',
+                'background': '#F3EDDC',
+                'on-background': '#2B2F33',
+                'surface': '#FAF6E9',
+                'on-surface': '#2B2F33',
+                'sidebar': '#ECE4CF',
+                'surface-container-lowest': '#FAF6E9',
+                'surface-container-low': '#ECE4CF',
+                'surface-container': '#E4EBDD',
+                'surface-container-high': '#DDD3BA',
+                'on-surface-variant': '#5C636A',
+                'outline': '#5C636A',
+                'outline-variant': '#DDD3BA',
+                'success': '#3F6E42',
+                'on-success': '#FAF6E9',
+                'success-container': '#E4EBDD',
+                'on-success-container': '#2B2F33',
+                'warning': '#8F6522',
+                'on-warning': '#FAF6E9',
+                'warning-container': '#EFE3C6',
+                'on-warning-container': '#2B2F33',
+                'error': '#A3453D',
+                'on-error': '#FAF6E9',
+                'error-container': '#F2DFDB',
+                'on-error-container': '#2B2F33',
+                'info': '#2F6F6A',
+                'on-info': '#FAF6E9',
+                'info-container': '#E4EBDD',
+                'on-info-container': '#2B2F33',
+              },
+              borderRadius: {
+                'sm': '4px',
+                'DEFAULT': '8px',
+                'md': '8px',
+                'lg': '12px',
+                'full': '9999px',
+              },
+              spacing: {
+                'gutter-xs': '4px',
+                'gutter-sm': '8px',
+                'gutter-md': '16px',
+                'gutter-lg': '24px',
+                'gutter-xl': '32px',
+                'section': '24px',
+                'page-margin': '24px',
+              },
+              fontFamily: {
+                'display': ['"Inter"', 'sans-serif'],
+                'headline': ['"Inter"', 'sans-serif'],
+                'title': ['"Inter"', 'sans-serif'],
+                'body': ['"Inter"', 'sans-serif'],
+                'label': ['"Inter"', 'sans-serif'],
+                'mono': ['"JetBrains Mono"', 'monospace'],
+              },
+              fontSize: {
+                'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+                'mono-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+              },
+            },
+          },
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@@100..700,0..1&display=block" rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        .validation-summary-valid {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+    <main class="min-h-screen flex items-center justify-center p-gutter-lg bg-background">
+        <div class="w-full max-w-md bg-surface border border-outline-variant rounded p-gutter-xl shadow-sm flex flex-col gap-gutter-lg text-center">
+            <header class="flex flex-col items-center gap-gutter-sm">
+                <div class="w-12 h-12 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[26px]" aria-hidden="true">mark_email_unread</span>
+                </div>
+                <h1 class="font-headline text-headline-lg text-on-surface">E-posta Doğrulama</h1>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                    <strong>@Model?.Email</strong> adresine gönderilen 6 haneli doğrulama kodunu girin.
+                </p>
+            </header>
+
+            <form method="post" asp-controller="Register" asp-action="ConfirmEmailCode" id="verifyForm" class="flex flex-col gap-gutter-lg">
+                <input type="hidden" asp-for="Email" />
+                <input type="hidden" name="code" id="fullCode" value="0" />
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="font-body text-body-sm text-success bg-success-container p-gutter-sm rounded">
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <div asp-validation-summary="ModelOnly" class="font-body text-body-sm text-error bg-error-container p-gutter-sm rounded"></div>
+                <div id="clientError" class="hidden font-body text-body-sm text-error bg-error-container p-gutter-sm rounded">
+                    Lütfen 6 haneli doğrulama kodunu eksiksiz girin.
+                </div>
+
+                <div class="flex items-center justify-center gap-gutter-sm" role="group" aria-label="6 haneli doğrulama kodu">
+                    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" placeholder="•" aria-label="1. hane" class="otp-input w-12 h-14 text-center rounded border border-outline-variant bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" placeholder="•" aria-label="2. hane" class="otp-input w-12 h-14 text-center rounded border border-outline-variant bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" placeholder="•" aria-label="3. hane" class="otp-input w-12 h-14 text-center rounded border border-outline-variant bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" placeholder="•" aria-label="4. hane" class="otp-input w-12 h-14 text-center rounded border border-outline-variant bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" placeholder="•" aria-label="5. hane" class="otp-input w-12 h-14 text-center rounded border border-outline-variant bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]*" placeholder="•" aria-label="6. hane" class="otp-input w-12 h-14 text-center rounded border border-outline-variant bg-surface font-mono text-mono-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                </div>
+
+                <div class="flex items-center justify-center gap-gutter-xs text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">timer</span>
+                    <span class="font-body text-body-md tabular-nums">Kalan süre: <strong id="countdown" class="text-on-surface">05:00</strong></span>
+                </div>
+
+                <button type="submit" class="w-full inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover shadow-sm transition-colors">
+                    <span class="font-label text-label-lg">Doğrula ve Devam Et</span>
+                </button>
+            </form>
+
+            <footer class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-gutter-xs">
+                <form method="post" asp-controller="Register" asp-action="ResendCode">
+                    <input type="hidden" name="email" value="@Model?.Email" />
+                    <button type="submit" class="inline-flex items-center justify-center gap-1.5 text-primary hover:underline">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+                        <span class="font-label text-label-lg">Kodu Yeniden Gönder</span>
+                    </button>
+                </form>
+            </footer>
+        </div>
+    </main>
+
+    <script>
+        const inputs = document.querySelectorAll('.otp-input');
+        const fullCodeInput = document.getElementById('fullCode');
+        const verifyForm = document.getElementById('verifyForm');
+        const clientError = document.getElementById('clientError');
+
+        function updateFullCode() {
+          const combined = Array.from(inputs).map(i => i.value).join('');
+          fullCodeInput.value = combined || '0';
+          inputs.forEach(inp => {
+            if (inp.value) {
+              inp.classList.remove('border-outline-variant');
+              inp.classList.add('border-primary');
+            } else {
+              inp.classList.remove('border-primary');
+              inp.classList.add('border-outline-variant');
+            }
+          });
+        }
+
+        verifyForm.addEventListener('submit', (e) => {
+          const combined = Array.from(inputs).map(i => i.value).join('');
+          if (combined.length < 6) {
+            e.preventDefault();
+            clientError.classList.remove('hidden');
+          } else {
+            clientError.classList.add('hidden');
+            fullCodeInput.value = combined;
+          }
+        });
+
+        inputs.forEach((input, index) => {
+          input.addEventListener('input', (e) => {
+            const val = e.target.value.replace(/[^0-9]/g, '');
+            e.target.value = val;
+            updateFullCode();
+            if (val && index < inputs.length - 1) {
+              inputs[index + 1].focus();
+            }
+          });
+
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+              inputs[index - 1].focus();
+            }
+          });
+
+          input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasteData = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '').slice(0, 6);
+            pasteData.split('').forEach((char, i) => {
+              if (inputs[i]) inputs[i].value = char;
+            });
+            updateFullCode();
+            const nextFocus = Math.min(pasteData.length, inputs.length - 1);
+            inputs[nextFocus].focus();
+          });
+        });
+
+        // 5 dakika = 300 saniye
+        let timeLeft = 300;
+        const countdownEl = document.getElementById('countdown');
+        const timer = setInterval(() => {
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            countdownEl.textContent = "00:00";
+            countdownEl.classList.add('text-error');
+            return;
+          }
+          timeLeft--;
+          const minutes = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+          const seconds = String(timeLeft % 60).padStart(2, '0');
+          countdownEl.textContent = `${minutes}:${seconds}`;
+        }, 1000);
+    </script>
+</body>
+</html>

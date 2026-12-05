@@ -1,4 +1,5 @@
-﻿using IdentityEmail.Entities;
+﻿using System.Security.Cryptography;
+using IdentityEmail.Entities;
 using IdentityEmail.Models;
 using MailKit;
 using MailKit.Net.Smtp;
@@ -26,6 +27,7 @@ namespace IdentityEmail.Controllers
         [HttpPost]
         public async Task<IActionResult> SignUp(UserRegisterViewModal userRegisterViewModal)
         {
+            DateTime currentTime = DateTime.Now;
             if (!ModelState.IsValid)
             {
                 return View(userRegisterViewModal);
@@ -40,7 +42,8 @@ namespace IdentityEmail.Controllers
                 Surname = userRegisterViewModal.Surname,
                 Email = userRegisterViewModal.Email,
                 UserName = userRegisterViewModal.Username,
-                ValidCode = validationCode
+                ValidCode = validationCode,
+                ValidCodeSentAt = currentTime.AddMinutes(5) // Set the expiration time for the validation code
             };
 
             var result = await _userManager.CreateAsync(appUser, userRegisterViewModal.Password);
@@ -63,12 +66,12 @@ namespace IdentityEmail.Controllers
                 {
                     await smtpClient.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls);
                   
-                    await smtpClient.AuthenticateAsync("itstajyer71@gmail.com", "qhvp sdku ekqa edmb");
+                    await smtpClient.AuthenticateAsync("itstajyer71@gmail.com", "vfikeqgjhwbckfow");
                     await smtpClient.SendAsync(mimeMessage);
                     await smtpClient.DisconnectAsync(true);
                 }
 
-                return RedirectToAction("SignIn", "Login");
+                return RedirectToAction("ConfirmEmailCode", new { email = userRegisterViewModal.Email });
             }
             else
             {
@@ -79,6 +82,91 @@ namespace IdentityEmail.Controllers
             }
 
             return View(userRegisterViewModal);
+        }
+
+        [HttpGet]
+        public IActionResult ConfirmEmailCode(string email)
+        {
+            var model = new UserRegisterViewModal
+            {
+                Email = email
+            };
+            return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ConfirmEmailCode(UserRegisterViewModal model, int code)
+        {
+            DateTime currentTime= DateTime.Now;
+            var user = _userManager.Users.FirstOrDefault(x => x.Email == model.Email);
+            if (user == null) 
+                return View(model);
+            if(user.ValidCodeSentAt>=currentTime)
+            {
+                if (user.ValidCode == code)
+                {
+                    user.EmailConfirmed = true;
+                    await _userManager.UpdateAsync(user);
+                    return RedirectToAction("SignIn", "Login");
+                }
+                else
+                {
+                     ModelState.AddModelError("", "Doğrulama kodu hatalı.");
+                }
+            }
+            else
+            {
+                ModelState.AddModelError("", "Doğrulama kodu süresi dolmuş.");
+            }
+                return View(model);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ResendCode(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction("ConfirmEmailCode", new { email });
+
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user != null && !user.EmailConfirmed)
+            {
+                int newCode = RandomNumberGenerator.GetInt32(100000, 1000000);
+
+                user.ValidCode = newCode;
+                user.ValidCodeSentAt = DateTime.Now.AddMinutes(5);
+                await _userManager.UpdateAsync(user);
+
+                try
+                {
+                    var mimeMessage = new MimeMessage();
+                    mimeMessage.From.Add(new MailboxAddress("Identity Postane", "itstajyer71@gmail.com"));
+                    mimeMessage.To.Add(new MailboxAddress($"{user.Name} {user.Surname}", user.Email));
+                    mimeMessage.Subject = "Doğrulama Kodu";
+
+                    var bodyBuilder = new BodyBuilder
+                    {
+                        TextBody = $"Doğrulama Kodunuz: {newCode}"
+                    };
+                    mimeMessage.Body = bodyBuilder.ToMessageBody();
+
+                    using (var smtpClient = new SmtpClient())
+                    {
+                        await smtpClient.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls);
+                        await smtpClient.AuthenticateAsync("itstajyer71@gmail.com", "vfikeqgjhwbckfow");
+                        await smtpClient.SendAsync(mimeMessage);
+                        await smtpClient.DisconnectAsync(true);
+                    }
+
+                    // Mail gerçekten gönderildikten sonra başarı mesajını ekle
+                    TempData["SuccessMessage"] = "Yeni doğrulama kodu e-posta adresinize gönderildi.";
+                }
+                catch
+                {
+                    TempData["ErrorMessage"] = "E-posta gönderilirken bir hata oluştu. Lütfen tekrar deneyin.";
+                }
+            }
+
+            return RedirectToAction("ConfirmEmailCode", new { email = email });
         }
     }
 }
