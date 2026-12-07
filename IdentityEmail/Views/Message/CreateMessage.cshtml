@@ -2,270 +2,180 @@
 @model Message
 
 @{
-    ViewData["Title"] = "Yeni Mesaj";
+    var isEditingDraft = Model != null && Model.MessageId > 0 && Model.IsDraft;
+    ViewData["Title"] = isEditingDraft ? "Taslağı Düzenle" : "Yeni Mesaj";
     Layout = "~/Views/MessageLayout/Index.cshtml";
 }
 
-<style>
-    .compose-panel {
-        padding: 0;
-        overflow: hidden;
-    }
-
-    .compose-field {
-        display: flex;
-        align-items: center;
-        gap: .75rem;
-        padding: .85rem 1.25rem;
-        border-bottom: 1px solid rgba(0, 0, 0, .07);
-        transition: background-color .15s ease;
-    }
-
-    .compose-field:focus-within {
-        background-color: rgba(13, 110, 253, .03);
-    }
-
-    .compose-field label {
-        flex: 0 0 64px;
-        margin: 0;
-        font-size: .875rem;
-        font-weight: 500;
-        color: #6c757d;
-    }
-
-    .compose-field input {
-        flex: 1;
-        border: 0;
-        outline: 0;
-        background: transparent;
-        font-size: .95rem;
-        color: inherit;
-        min-width: 0;
-    }
-
-    .compose-field input::placeholder,
-    .compose-body textarea::placeholder {
-        color: #adb5bd;
-    }
-
-    .compose-field .field-icon {
-        color: #adb5bd;
-        font-size: 1rem;
-    }
-
-    .compose-from {
-        font-size: .95rem;
-        color: #495057;
-    }
-
-    .compose-body {
-        padding: 1rem 1.25rem .5rem;
-    }
-
-    .compose-body textarea {
-        width: 100%;
-        min-height: 320px;
-        border: 0;
-        outline: 0;
-        resize: vertical;
-        background: transparent;
-        font-size: .95rem;
-        line-height: 1.65;
-        color: inherit;
-    }
-
-    .compose-error {
-        display: block;
-        padding: 0 1.25rem .5rem calc(1.25rem + 64px + .75rem);
-        font-size: .8rem;
-        color: #dc3545;
-    }
-
-    .compose-error:empty {
-        display: none;
-    }
-
-    .compose-actions {
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-        padding: .85rem 1.25rem;
-        border-top: 1px solid rgba(0, 0, 0, .07);
-        background: rgba(0, 0, 0, .015);
-    }
-
-    .compose-send {
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
-        padding: .55rem 1.25rem;
-        border-radius: 999px;
-        font-weight: 500;
-    }
-
-    .compose-send .spinner-border {
-        width: 1rem;
-        height: 1rem;
-        border-width: .15em;
-    }
-
-    .compose-hint {
-        margin-left: auto;
-        font-size: .8rem;
-        color: #adb5bd;
-    }
-
-    .compose-hint kbd {
-        font-size: .7rem;
-        padding: .1rem .35rem;
-        background: #f1f3f5;
-        color: #6c757d;
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
-        box-shadow: none;
-    }
-
-    .compose-counter {
-        font-size: .8rem;
-        color: #adb5bd;
-        font-variant-numeric: tabular-nums;
-    }
-
-    @@media (max-width: 575.98px) {
-        .compose-field label { flex-basis: 48px; }
-        .compose-error { padding-left: 1.25rem; }
-        .compose-hint { display: none; }
-    }
-</style>
-
-<main class="inbox-container">
-
-    <div class="inbox-header">
-        <div>
-            <h1 class="inbox-title">Yeni Mesaj</h1>
-            <p class="inbox-subtitle">Alıcıyı, konuyu ve mesajınızı yazıp gönderin.</p>
-        </div>
-        <a asp-action="Sendbox" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-send me-1"></i>Giden Kutusu
-        </a>
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md max-w-4xl w-full">
+    <div class="flex flex-col gap-0.5">
+        <h1 class="font-headline text-headline-lg text-on-surface">@(isEditingDraft ? "Taslağı Düzenle" : "Yeni Mesaj")</h1>
+        <p class="font-body text-body-sm text-on-surface-variant">Alıcıyı, konuyu ve mesajınızı yazıp gönderin veya taslak olarak kaydedin.</p>
     </div>
 
-    <form asp-action="CreateMessage" method="post" id="composeForm" autocomplete="off">
-        <section class="inbox-panel compose-panel">
+    <div class="flex items-center gap-gutter-sm">
+        <a asp-controller="Message" asp-action="IsDraft" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">drafts</span>
+            <span class="font-label text-label-lg">Taslaklar</span>
+        </a>
+        <a asp-controller="Message" asp-action="SendBox" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            <span class="font-label text-label-lg">Gönderilenler</span>
+        </a>
+        <a asp-controller="Message" asp-action="Inbox" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg">Gelen Kutusuna Dön</span>
+        </a>
+    </div>
+</div>
 
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger m-3 mb-0"></div>
-
-            <!-- Gönderen (sunucu tarafında giriş yapan kullanıcıdan alınır) -->
-            <div class="compose-field">
-                <label>Kimden</label>
-                <span class="compose-from">@(User.Identity?.Name ?? "—")</span>
+<div class="max-w-4xl w-full flex flex-col gap-gutter-md">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div id="compose-success" role="status" class="flex items-center justify-between gap-gutter-md px-gutter-md py-3 rounded bg-success-container text-on-success-container border border-success/20">
+            <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">check_circle</span>
+                <span class="font-body text-body-md">@TempData["SuccessMessage"]</span>
             </div>
+            <button type="button" id="close-success" aria-label="Bildirimi kapat" class="p-1 rounded hover:bg-success/10">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+        </div>
+    }
 
-            <!-- Alıcı -->
-            <div class="compose-field">
-                <label asp-for="ReceiverEmail">Kime</label>
-                <input asp-for="ReceiverEmail" type="email" required
-                       placeholder="ornek@mail.com"
-                       aria-label="Alıcı e-posta adresi" autofocus>
-                <i class="bi bi-person field-icon"></i>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="ModelOnly" role="alert" class="px-gutter-md py-3 rounded bg-error-container text-on-error-container border border-error/20 font-body text-body-md"></div>
+    }
+
+    <!-- Compose Form Card -->
+    <form asp-controller="Message" asp-action="CreateMessage" method="post" id="compose-form" autocomplete="off" class="bg-surface border border-outline-variant rounded shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MessageId" />
+
+        <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface">Gönderen</span>
+            <div class="w-full rounded border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
+                @(User.Identity?.Name ?? "Aktif Kullanıcı")
             </div>
-            <span asp-validation-for="ReceiverEmail" class="compose-error"></span>
+        </div>
 
-            <!-- Konu -->
-            <div class="compose-field">
-                <label asp-for="Subject">Konu</label>
-                <input asp-for="Subject" type="text" required maxlength="200"
-                       placeholder="Mesajın konusu"
-                       aria-label="Konu">
+        <div class="flex flex-col gap-gutter-xs">
+            <label asp-for="ReceiverEmail" class="font-label text-label-md text-on-surface">Alıcı E-posta</label>
+            <input asp-for="ReceiverEmail" id="recipient-email" type="email" required placeholder="ad.soyad@postakutum.com.tr" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+            <span asp-validation-for="ReceiverEmail" class="font-body text-body-sm text-error"></span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+            <label asp-for="Subject" class="font-label text-label-md text-on-surface">Konu</label>
+            <input asp-for="Subject" id="compose-subject" type="text" required maxlength="200" placeholder="Mesaj konusunu yazın" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+            <span asp-validation-for="Subject" class="font-body text-body-sm text-error"></span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+                <label asp-for="MessageDetail" class="font-label text-label-md text-on-surface">Mesaj İçeriği</label>
+                <span id="charCounter" class="font-body text-body-sm text-outline tabular-nums">0 / 5000</span>
             </div>
-            <span asp-validation-for="Subject" class="compose-error"></span>
+            <textarea asp-for="MessageDetail" id="compose-body" rows="10" required maxlength="5000" placeholder="İletinizi buraya yazın..." class="w-full rounded border border-outline-variant bg-surface p-gutter-md font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change"></textarea>
+            <span asp-validation-for="MessageDetail" class="font-body text-body-sm text-error"></span>
+        </div>
 
-            <!-- Mesaj -->
-            <div class="compose-body">
-                <textarea asp-for="MessageDetail" required maxlength="5000"
-                          placeholder="Mesajınızı yazın…"
-                          aria-label="Mesaj içeriği"></textarea>
-            </div>
-            <span asp-validation-for="MessageDetail" class="compose-error"></span>
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+            <a asp-controller="Message" asp-action="Inbox" id="discardBtn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                <span class="font-label text-label-lg">Vazgeç</span>
+            </a>
 
-            <!-- İşlemler -->
-            <div class="compose-actions">
-                <button type="submit" class="btn btn-primary compose-send" id="sendBtn">
-                    <i class="bi bi-send-fill"></i>
-                    <span>Gönder</span>
+            <div class="flex items-center gap-gutter-sm">
+                <button id="draft-btn"
+                        type="submit"
+                        asp-controller="Message"
+                        asp-action="IsDraft"
+                        formnovalidate
+                        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors duration-state-change shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">drafts</span>
+                    <span class="font-label text-label-lg">Taslak Kaydet</span>
                 </button>
 
-                <a asp-action="Inbox" class="icon-btn" id="discardBtn"
-                   data-bs-toggle="tooltip" data-bs-title="Vazgeç" aria-label="Vazgeç">
-                    <i class="bi bi-trash3"></i>
-                </a>
-
-                <span class="compose-counter ms-2" id="charCounter">0 / 5000</span>
-
-                <span class="compose-hint">
-                    <kbd>Ctrl</kbd> + <kbd>Enter</kbd> ile gönder
-                </span>
+                <button id="send-btn" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+                    <span class="font-label text-label-lg">Gönder</span>
+                </button>
             </div>
-        </section>
+        </div>
     </form>
-</main>
+</div>
 
-<script>
-    (function () {
-        const form = document.getElementById('composeForm');
-        const sendBtn = document.getElementById('sendBtn');
-        const textarea = form.querySelector('textarea');
-        const counter = document.getElementById('charCounter');
-        const discardBtn = document.getElementById('discardBtn');
-        let submitting = false;
+@section Scripts {
+    <script>
+        (function () {
+            var form = document.getElementById('compose-form');
+            var sendBtn = document.getElementById('send-btn');
+            var draftBtn = document.getElementById('draft-btn');
+            var textarea = document.getElementById('compose-body');
+            var counter = document.getElementById('charCounter');
+            var discardBtn = document.getElementById('discardBtn');
+            var closeSuccess = document.getElementById('close-success');
+            var successBox = document.getElementById('compose-success');
+            var submitting = false;
 
-        // Karakter sayacı
-        const updateCounter = () => {
-            counter.textContent = `${textarea.value.length} / ${textarea.maxLength}`;
-        };
-        textarea.addEventListener('input', updateCounter);
-        updateCounter();
-
-        // Ctrl/Cmd + Enter ile gönder
-        form.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                e.preventDefault();
-                form.requestSubmit();
+            if (closeSuccess && successBox) {
+                closeSuccess.addEventListener('click', function () {
+                    successBox.classList.add('hidden');
+                });
             }
-        });
 
-        // Çift gönderimi engelle
-        form.addEventListener('submit', (e) => {
-            if (!form.checkValidity()) return;
-            if (submitting) { e.preventDefault(); return; }
-            submitting = true;
-            sendBtn.disabled = true;
-            sendBtn.innerHTML = '<span class="spinner-border" role="status" aria-hidden="true"></span><span>Gönderiliyor…</span>';
-        });
-
-        // Yazılmış bir taslak varken vazgeçerken onay iste
-        const isDirty = () =>
-            [...form.querySelectorAll('input[type=email], input[type=text], textarea')]
-                .some(el => el.value.trim() !== '');
-
-        discardBtn.addEventListener('click', (e) => {
-            if (isDirty() && !confirm('Yazdığınız mesaj silinecek. Emin misiniz?')) {
-                e.preventDefault();
-                return;
+            if (textarea && counter) {
+                var maxLen = textarea.maxLength > 0 ? textarea.maxLength : 5000;
+                var updateCounter = function () {
+                    counter.textContent = textarea.value.length + ' / ' + maxLen;
+                };
+                textarea.addEventListener('input', updateCounter);
+                updateCounter();
             }
-            submitting = true; // onaylandı, sayfadan çıkış uyarısını atla
-        });
 
-        // Kaydedilmemiş taslakla sayfadan çıkarken tarayıcı uyarısı
-        window.addEventListener('beforeunload', (e) => {
-            if (!submitting && isDirty()) e.preventDefault();
-        });
+            if (form) {
+                form.addEventListener('keydown', function (e) {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        if (typeof form.requestSubmit === 'function') {
+                            form.requestSubmit(sendBtn || undefined);
+                        } else {
+                            form.submit();
+                        }
+                    }
+                });
 
-        // Bootstrap tooltip'leri
-        if (window.bootstrap?.Tooltip) {
-            form.querySelectorAll('[data-bs-toggle="tooltip"]')
-                .forEach(el => new bootstrap.Tooltip(el));
-        }
-    })();
-</script>
+                form.addEventListener('submit', function (e) {
+                    var submitter = e.submitter;
+                    var isDraftSubmit = submitter && submitter.id === 'draft-btn';
 
+                    if (!isDraftSubmit && typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                        return;
+                    }
+                    if (submitting) {
+                        e.preventDefault();
+                        return;
+                    }
+                    submitting = true;
+                    if (sendBtn) sendBtn.disabled = true;
+                    if (draftBtn) draftBtn.disabled = true;
+                });
+            }
+
+            if (discardBtn && form) {
+                discardBtn.addEventListener('click', function (e) {
+                    var fields = form.querySelectorAll('input[type="email"], input[type="text"], textarea');
+                    var isDirty = Array.prototype.some.call(fields, function (el) {
+                        return el.value && el.value.trim() !== '';
+                    });
+                    if (isDirty && !confirm('Yazdığınız mesaj silinecek. Emin misiniz?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        })();
+    </script>
+}

@@ -135,6 +135,9 @@ namespace IdentityEmail.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDraft")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
 
@@ -162,6 +165,35 @@ namespace IdentityEmail.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Messages");
+                });
+
+            modelBuilder.Entity("IdentityEmail.Entities.MessageUser", b =>
+                {
+                    b.Property<int>("MessageUserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageUserId"));
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStared")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("MessageUserId");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("MessageUsers");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -308,6 +340,23 @@ namespace IdentityEmail.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("IdentityEmail.Entities.MessageUser", b =>
+                {
+                    b.HasOne("IdentityEmail.Entities.Message", "Message")
+                        .WithMany("MessageUsers")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("IdentityEmail.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId");
+
+                    b.Navigation("Message");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -362,6 +411,11 @@ namespace IdentityEmail.Migrations
             modelBuilder.Entity("IdentityEmail.Entities.Category", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("IdentityEmail.Entities.Message", b =>
+                {
+                    b.Navigation("MessageUsers");
                 });
 #pragma warning restore 612, 618
         }

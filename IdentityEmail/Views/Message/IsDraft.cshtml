@@ -1,0 +1,111 @@
+﻿@using System.Globalization
+@using IdentityEmail.Entities
+@model List<Message>
+
+@{
+    ViewData["Title"] = "Taslaklar";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalDrafts = Model?.Count ?? 0;
+}
+
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    public string FormatDate(DateTime date)
+    {
+        var today = DateTime.Today;
+        if (date.Date == today) return $"Bugün, {date:HH:mm}";
+        if (date.Date == today.AddDays(-1)) return "Dün";
+        if (date.Year == today.Year) return date.ToString("d MMM", Tr);
+        return date.ToString("d MMM yyyy", Tr);
+    }
+
+    public string Preview(string? text, int max = 140)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "İçerik yok";
+        var clean = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", " ").Trim();
+        return clean.Length <= max ? clean : clean.Substring(0, max).TrimEnd() + "…";
+    }
+}
+
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">Taslaklar</h1>
+        <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md tabular-nums">
+            <span id="draftsTotalCount">@totalDrafts</span> Taslak
+        </span>
+    </div>
+
+    <a asp-controller="Message" asp-action="CreateMessage" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+        <span class="font-label text-label-lg">Yeni Mesaj</span>
+    </a>
+</div>
+
+<!-- Drafts List Card -->
+<section class="bg-surface border border-outline-variant rounded shadow-sm overflow-hidden">
+    @if (Model != null && Model.Any())
+    {
+        <ul id="drafts-list" class="divide-y divide-outline-variant">
+            @foreach (var draft in Model)
+            {
+                var subject = string.IsNullOrWhiteSpace(draft.Subject) ? "(Konu Yok)" : draft.Subject;
+                var receiver = string.IsNullOrWhiteSpace(draft.ReceiverEmail) ? "Belirtilmedi" : draft.ReceiverEmail;
+
+                <li class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-4 hover:bg-surface-container-low transition-colors duration-state-change">
+                    <div class="flex flex-col gap-1 min-w-0 flex-1">
+                        <div class="flex items-center gap-gutter-sm">
+                            <span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">
+                                Taslak
+                            </span>
+                            <a asp-controller="Message" asp-action="CreateMessage" asp-route-draftId="@draft.MessageId" class="font-label text-label-lg text-on-surface hover:underline truncate">
+                                @subject
+                            </a>
+                        </div>
+                        <p class="font-body text-body-md text-on-surface-variant truncate">
+                            Alıcı: @receiver — @Preview(draft.MessageDetail)
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-gutter-sm shrink-0">
+                        <time datetime="@draft.SendDate.ToString("s")" title="@draft.SendDate.ToString("dd MMMM yyyy HH:mm", tr)" class="font-body text-body-sm text-on-surface-variant tabular-nums mr-2">
+                            @FormatDate(draft.SendDate)
+                        </time>
+
+                        <a asp-controller="Message" asp-action="CreateMessage" asp-route-draftId="@draft.MessageId" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">edit</span>
+                            <span class="font-label text-label-md">Düzenle</span>
+                        </a>
+
+                        <form asp-controller="Message" asp-action="SendDraft" asp-route-id="@draft.MessageId" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                                <span class="font-label text-label-md">Gönder</span>
+                            </button>
+                        </form>
+
+                        <form asp-controller="Message" asp-action="DeleteDraft" asp-route-id="@draft.MessageId" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" aria-label="Taslağı Sil" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-error/30 bg-surface text-error hover:bg-error-container/40 transition-colors duration-state-change">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                                <span class="font-label text-label-md">Sil</span>
+                            </button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">drafts</span>
+            <span class="font-label text-label-lg text-on-surface">Henüz taslağınız yok</span>
+            <span class="font-body text-body-sm">Yeni mesaj oluştururken "Taslak Kaydet" ile kaydettiğiniz iletiler burada görünür.</span>
+        </div>
+    }
+</section>

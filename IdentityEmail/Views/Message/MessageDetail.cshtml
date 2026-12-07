@@ -1,0 +1,147 @@
+﻿@using System.Globalization
+@using IdentityEmail.Entities
+@model Message
+
+@{
+    ViewData["Title"] = "Mesaj Detayı";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    bool isStarred = ViewBag.IsStarred ?? false;
+    var returnUrl = ViewBag.ReturnUrl as string ?? Url.Action("Inbox", "Message");
+}
+
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    public string PersonName(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return "Bilinmeyen";
+        var local = email.Split('@')[0].Replace('.', ' ').Replace('_', ' ').Replace('-', ' ');
+        return Tr.TextInfo.ToTitleCase(local.ToLower(Tr));
+    }
+
+    public string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper(Tr);
+        return (parts[0][0].ToString() + parts[^1][0]).ToUpper(Tr);
+    }
+
+    public string LabelDotClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
+    {
+        "iş" => "bg-label-work",
+        "kişisel" => "bg-label-personal",
+        "önemli" => "bg-label-important",
+        "eğitim" => "bg-label-training",
+        "finans" => "bg-label-finance",
+        "destek" => "bg-label-finance",
+        "fatura" => "bg-label-training",
+        _ => "bg-label-other"
+    };
+}
+
+@if (Model == null)
+{
+    <section class="max-w-4xl w-full bg-surface border border-outline-variant rounded shadow-sm p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
+        <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">mail_off</span>
+        <h1 class="font-title text-title-md text-on-surface">Mesaj bulunamadı</h1>
+        <p class="font-body text-body-sm">Bu mesaj silinmiş olabilir veya görüntüleme yetkiniz bulunmayabilir.</p>
+        <a asp-controller="Message" asp-action="Inbox" class="mt-2 inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg">Gelen Kutusuna Dön</span>
+        </a>
+    </section>
+}
+else
+{
+    var senderName = PersonName(Model.SenderEmail);
+    var receiverName = PersonName(Model.ReceiverEmail);
+    var categoryName = Model.Category?.CategoryName;
+
+    <div class="max-w-4xl w-full flex flex-col gap-gutter-md">
+        <!-- Contextual Back + Action Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm bg-surface border border-outline-variant rounded px-gutter-md py-2.5 shadow-sm">
+            <a href="@returnUrl" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                <span class="font-label text-label-lg">Geri</span>
+            </a>
+
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+                <a asp-controller="Message" asp-action="CreateMessage" asp-route-replyTo="@Model.SenderEmail" asp-route-subject="Ynt: @Model.Subject" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">reply</span>
+                    <span class="font-label text-label-lg">Yanıtla</span>
+                </a>
+
+                <a asp-controller="Message" asp-action="CreateMessage" asp-route-forwardId="@Model.MessageId" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">forward</span>
+                    <span class="font-label text-label-lg">İlet</span>
+                </a>
+
+                <form asp-controller="Message" asp-action="MarkAsUnread" asp-route-id="@Model.MessageId" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mark_email_unread</span>
+                        <span class="font-label text-label-lg">Okunmadı Yap</span>
+                    </button>
+                </form>
+
+                <form asp-controller="Message" asp-action="MarkedMessage" asp-route-id="@Model.MessageId" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <button id="detail-star-btn" type="submit" data-starred="@isStarred.ToString().ToLower()" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px] @(isStarred ? "text-star-active" : "text-outline")"
+                              style="font-variation-settings: 'FILL' @(isStarred ? "1" : "0");" aria-hidden="true">star</span>
+                        <span class="font-label text-label-lg">@(isStarred ? "Yıldızlı" : "Yıldızla")</span>
+                    </button>
+                </form>
+
+                <form asp-controller="Message" asp-action="DeletedMessage" asp-route-id="@Model.MessageId" method="post" class="inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded border border-error/30 bg-surface text-error hover:bg-error-container/40 transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                        <span class="font-label text-label-lg">Sil</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Message Content Card -->
+        <article class="bg-surface border border-outline-variant rounded shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex flex-col gap-gutter-md pb-gutter-md border-b border-outline-variant">
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                    <h1 class="font-headline text-headline-lg text-on-surface">@Model.Subject</h1>
+                    @if (!string.IsNullOrWhiteSpace(categoryName))
+                    {
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low border border-outline-variant">
+                            <span class="w-2 h-2 rounded-full @LabelDotClass(categoryName)" aria-hidden="true"></span>
+                            <span class="font-label text-label-md text-on-surface">@categoryName</span>
+                        </span>
+                    }
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+                    <div class="flex items-center gap-gutter-sm">
+                        <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-lg">
+                            @Initials(senderName)
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="flex flex-wrap items-center gap-gutter-xs">
+                                <span class="font-label text-label-lg text-on-surface">@senderName</span>
+                                <span class="font-body text-body-sm text-on-surface-variant">&lt;@Model.SenderEmail&gt;</span>
+                            </div>
+                            <span class="font-body text-body-sm text-on-surface-variant">Alıcı: @receiverName &lt;@Model.ReceiverEmail&gt;</span>
+                        </div>
+                    </div>
+                    <time datetime="@Model.SendDate.ToString("s")" class="font-body text-body-sm text-on-surface-variant tabular-nums">
+                        @Model.SendDate.ToString("dd MMMM yyyy, HH:mm", tr)
+                    </time>
+                </div>
+            </header>
+
+            <div class="flex flex-col gap-gutter-md max-w-prose text-on-surface font-body text-body-lg whitespace-pre-line">
+                @Model.MessageDetail
+            </div>
+        </article>
+    </div>
+}

@@ -1,0 +1,158 @@
+﻿@using System.Globalization
+@using IdentityEmail.Entities
+@model List<MessageUser>
+
+@{
+    ViewData["Title"] = "Yıldızlılar";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalStarred = Model?.Count ?? 0;
+}
+
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    public string PersonName(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return "Bilinmeyen";
+        var local = email.Split('@')[0].Replace('.', ' ').Replace('_', ' ').Replace('-', ' ');
+        return Tr.TextInfo.ToTitleCase(local.ToLower(Tr));
+    }
+
+    public string FormatDate(DateTime date)
+    {
+        var today = DateTime.Today;
+        if (date.Date == today) return date.ToString("HH:mm", Tr);
+        if (date.Date == today.AddDays(-1)) return "Dün";
+        if (date.Year == today.Year) return date.ToString("d MMM", Tr);
+        return date.ToString("d MMM yyyy", Tr);
+    }
+
+    public string Preview(string? text, int max = 140)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        var clean = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", " ").Trim();
+        return clean.Length <= max ? clean : clean.Substring(0, max).TrimEnd() + "…";
+    }
+
+    public string LabelDotClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
+    {
+        "iş" => "bg-label-work",
+        "kişisel" => "bg-label-personal",
+        "önemli" => "bg-label-important",
+        "eğitim" => "bg-label-training",
+        "finans" => "bg-label-finance",
+        "destek" => "bg-label-finance",
+        "fatura" => "bg-label-training",
+        _ => "bg-label-other"
+    };
+}
+
+<!-- Page Header & Filter -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">Yıldızlılar</h1>
+        <span class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums">
+            <span id="starredTotalCount">@totalStarred</span> Yıldızlı İleti
+        </span>
+    </div>
+
+    <div class="relative w-72">
+        <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">filter_list</span>
+        <input id="starred-search" type="search" placeholder="Yıldızlılarda filtrele..." aria-label="Yıldızlılarda filtrele" class="w-full rounded border border-outline-variant bg-surface pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+    </div>
+</div>
+
+<!-- Starred Message List Card -->
+<section class="bg-surface border border-outline-variant rounded shadow-sm overflow-hidden">
+    @if (Model != null && Model.Any())
+    {
+        <ul id="starred-list" class="divide-y divide-outline-variant">
+            @foreach (var item in Model)
+            {
+                var mail = item.Message;
+                if (mail == null) continue;
+
+                var sender = PersonName(mail.SenderEmail);
+                var categoryName = mail.Category?.CategoryName;
+                var isUnread = !mail.IsRead;
+
+                <li class="starred-row hover:bg-surface-container-low transition-colors duration-state-change @(isUnread ? "bg-surface" : "bg-surface/70")">
+                    <div class="grid grid-cols-[auto_190px_1fr_auto_auto] items-center gap-gutter-md px-gutter-md py-3.5">
+                        <form asp-controller="Message" asp-action="MarkedEmail" asp-route-id="@mail.MessageId" method="post" class="inline-flex items-center">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" title="Yıldızı Kaldır" aria-label="Yıldızı Kaldır" class="text-star-active hover:opacity-80 transition-opacity">
+                                <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                            </button>
+                        </form>
+
+                        <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" title="@mail.SenderEmail" class="@(isUnread ? "font-label text-label-lg text-on-surface" : "font-body text-body-md text-on-surface-variant") truncate">
+                            @sender
+                        </a>
+
+                        <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="flex items-center gap-gutter-sm min-w-0">
+                            <span class="@(isUnread ? "font-label text-label-lg text-on-surface" : "font-body text-body-md text-on-surface") shrink-0">@mail.Subject</span>
+                            <span class="font-body text-body-md text-on-surface-variant truncate">— @Preview(mail.MessageDetail)</span>
+                        </a>
+
+                        @if (!string.IsNullOrWhiteSpace(categoryName))
+                        {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant shrink-0">
+                                <span class="w-2 h-2 rounded-full @LabelDotClass(categoryName)" aria-hidden="true"></span>
+                                <span class="font-label text-label-sm text-on-surface-variant">@categoryName</span>
+                            </span>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+
+                        <time datetime="@mail.SendDate.ToString("s")" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)" class="font-body text-body-sm text-on-surface-variant tabular-nums text-right w-16">
+                            @FormatDate(mail.SendDate)
+                        </time>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <div id="starred-empty" class="hidden py-12 px-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+            <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-outline">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">star</span>
+            </div>
+            <h2 class="font-title text-title-md text-on-surface">Eşleşen yıldızlı mesaj bulunamadı</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-md">Arama kriterlerinizi değiştirerek tekrar deneyebilirsiniz.</p>
+        </div>
+    }
+    else
+    {
+        <div class="py-12 px-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
+            <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-outline">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">star</span>
+            </div>
+            <h2 class="font-title text-title-md text-on-surface">Henüz yıldızlı mesajınız yok</h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-md">Önemli bulduğunuz iletileri yıldızlayarak burada kolayca takip edebilirsiniz.</p>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            var searchInput = document.getElementById('starred-search');
+            var emptyState = document.getElementById('starred-empty');
+            if (searchInput && emptyState) {
+                searchInput.addEventListener('input', function () {
+                    var q = searchInput.value.toLowerCase().trim();
+                    var visible = 0;
+                    document.querySelectorAll('.starred-row').forEach(function (row) {
+                        var match = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
+                        row.classList.toggle('hidden', !match);
+                        if (match) visible++;
+                    });
+                    emptyState.classList.toggle('hidden', visible > 0);
+                });
+            }
+        })();
+    </script>
+}

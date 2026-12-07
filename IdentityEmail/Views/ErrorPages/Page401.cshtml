@@ -1,0 +1,156 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>401 — Oturum Gerekli — PostaKutum</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        /** @@type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+          darkMode: 'class',
+          theme: {
+            extend: {
+              colors: {
+                'primary': '#2F6F6A',
+                'on-primary': '#FAF6E9',
+                'primary-hover': '#275E59',
+                'primary-container': '#E4EBDD',
+                'on-primary-container': '#2B2F33',
+                'secondary': '#5C636A',
+                'on-secondary': '#FAF6E9',
+                'secondary-container': '#ECE4CF',
+                'on-secondary-container': '#2B2F33',
+                'background': '#F3EDDC',
+                'on-background': '#2B2F33',
+                'surface': '#FAF6E9',
+                'on-surface': '#2B2F33',
+                'sidebar': '#ECE4CF',
+                'surface-container-lowest': '#FAF6E9',
+                'surface-container-low': '#ECE4CF',
+                'surface-container': '#E4EBDD',
+                'surface-container-high': '#DDD3BA',
+                'on-surface-variant': '#5C636A',
+                'outline': '#5C636A',
+                'outline-variant': '#DDD3BA',
+                'success': '#3F6E42',
+                'on-success': '#FAF6E9',
+                'success-container': '#E4EBDD',
+                'on-success-container': '#2B2F33',
+                'warning': '#8F6522',
+                'on-warning': '#FAF6E9',
+                'warning-container': '#EFE3C6',
+                'on-warning-container': '#2B2F33',
+                'error': '#A3453D',
+                'on-error': '#FAF6E9',
+                'error-container': '#F2DFDB',
+                'on-error-container': '#2B2F33',
+                'info': '#2F6F6A',
+                'on-info': '#FAF6E9',
+                'info-container': '#E4EBDD',
+                'on-info-container': '#2B2F33',
+                'label-work': '#4A6FA5',
+                'label-personal': '#5B8C5A',
+                'label-important': '#B5564D',
+                'label-training': '#B8863B',
+                'label-finance': '#3F7F8C',
+                'label-other': '#7A7F85',
+                'star-active': '#B8863B',
+              },
+              borderRadius: {
+                'sm': '4px',
+                'DEFAULT': '8px',
+                'md': '8px',
+                'lg': '12px',
+                'full': '9999px',
+              },
+              spacing: {
+                'gutter-xs': '4px',
+                'gutter-sm': '8px',
+                'gutter-md': '16px',
+                'gutter-lg': '24px',
+                'gutter-xl': '32px',
+                'section': '24px',
+                'page-margin': '24px',
+              },
+              fontFamily: {
+                'display': ['"Inter"', 'sans-serif'],
+                'headline': ['"Inter"', 'sans-serif'],
+                'title': ['"Inter"', 'sans-serif'],
+                'body': ['"Inter"', 'sans-serif'],
+                'label': ['"Inter"', 'sans-serif'],
+                'mono': ['"JetBrains Mono"', 'monospace'],
+              },
+              fontSize: {
+                'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+                'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+                'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                'mono-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+              },
+              transitionDuration: {
+                'state-change': '120ms',
+                'surface-enter': '200ms',
+                'surface-exit': '150ms',
+              },
+              transitionDelay: {
+                'state-change': '0ms',
+                'surface-enter': '0ms',
+                'surface-exit': '0ms',
+              },
+              transitionTimingFunction: {
+                'state-change': 'ease-out',
+                'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+              },
+            },
+          },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+        .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }</style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+    <main class="min-h-screen flex items-center justify-center p-gutter-lg bg-background">
+        <div class="w-full max-w-md bg-surface border border-outline-variant rounded p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-full bg-warning-container text-warning flex items-center justify-center">
+                <span class="material-symbols-outlined text-[32px]" aria-hidden="true">lock_person</span>
+            </div>
+            <span data-design-text-token="display-lg" class="font-display text-display-lg text-on-surface tabular-nums">401</span>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Oturum Açmanız Gerekiyor</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Bu sayfayı görüntülemek için kurumsal PostaKutum hesabınızla giriş yapmalısınız.
+            </p>
+            <a asp-controller="Login" asp-action="SignIn" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover shadow-sm mt-2 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Giriş Sayfasına Dön</span>
+            </a>
+        </div>
+    </main>
+</body>
+</html>

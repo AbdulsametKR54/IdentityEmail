@@ -1,5 +1,6 @@
 using IdentityEmail.Context;
 using IdentityEmail.Entities;
+using IdentityEmail.Services;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,8 @@ builder.Services.AddDbContext<EmailContext>();
 builder.Services.AddIdentity<AppUser, IdentityRole>(o => o.User.RequireUniqueEmail = true)
     .AddEntityFrameworkStores<EmailContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddScoped<EmailService>();
 
 // Identity kilitlenme (Lockout) ayarlarý
 builder.Services.Configure<IdentityOptions>(options =>

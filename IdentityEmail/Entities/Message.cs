@@ -13,5 +13,8 @@ namespace IdentityEmail.Entities
         public bool IsRead { get; set; }
         public int CategoryId { get; set; }
         public Category Category { get; set; }
+        public bool IsDraft { get; set; } = false;
+        public ICollection<MessageUser>? MessageUsers { get; set; }
+
     }
 }

@@ -13,5 +13,6 @@ namespace IdentityEmail.Context
         public DbSet<Category> Categories { get; set; }
 
         public DbSet<Message> Messages { get; set; }
+        public DbSet<MessageUser> MessageUsers { get; set; }
     }
 }

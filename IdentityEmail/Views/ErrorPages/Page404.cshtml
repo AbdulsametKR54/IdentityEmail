@@ -1,5 +1,5 @@
 ﻿@{
-    Layout = null; // Bu sayfa için layout yok
+    Layout = null;
 }
 
 <!DOCTYPE html>
@@ -7,420 +7,220 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sayfa Bulunamadı — Postane</title>
-
-    <!-- Yazı tipi: Inter (Türkçe karakter desteği için latin-ext dahil) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Bootstrap 5 ve Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
+    <title>404 — Sayfa Bulunamadı — PostaKutum</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        /** @@type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#2F6F6A',
+                        'on-primary': '#FAF6E9',
+                        'primary-hover': '#275E59',
+                        'primary-container': '#E4EBDD',
+                        'on-primary-container': '#2B2F33',
+                        'secondary': '#5C636A',
+                        'on-secondary': '#FAF6E9',
+                        'secondary-container': '#ECE4CF',
+                        'on-secondary-container': '#2B2F33',
+                        'background': '#F3EDDC',
+                        'on-background': '#2B2F33',
+                        'surface': '#FAF6E9',
+                        'on-surface': '#2B2F33',
+                        'sidebar': '#ECE4CF',
+                        'surface-container-lowest': '#FAF6E9',
+                        'surface-container-low': '#ECE4CF',
+                        'surface-container': '#E4EBDD',
+                        'surface-container-high': '#DDD3BA',
+                        'on-surface-variant': '#5C636A',
+                        'outline': '#5C636A',
+                        'outline-variant': '#DDD3BA',
+                        'success': '#3F6E42',
+                        'on-success': '#FAF6E9',
+                        'success-container': '#E4EBDD',
+                        'on-success-container': '#2B2F33',
+                        'warning': '#8F6522',
+                        'on-warning': '#FAF6E9',
+                        'warning-container': '#EFE3C6',
+                        'on-warning-container': '#2B2F33',
+                        'error': '#A3453D',
+                        'on-error': '#FAF6E9',
+                        'error-container': '#F2DFDB',
+                        'on-error-container': '#2B2F33',
+                        'info': '#2F6F6A',
+                        'on-info': '#FAF6E9',
+                        'info-container': '#E4EBDD',
+                        'on-info-container': '#2B2F33',
+                        'label-work': '#4A6FA5',
+                        'label-personal': '#5B8C5A',
+                        'label-important': '#B5564D',
+                        'label-training': '#B8863B',
+                        'label-finance': '#3F7F8C',
+                        'label-other': '#7A7F85',
+                        'star-active': '#B8863B',
+                    },
+                    borderRadius: {
+                        'sm': '4px',
+                        'DEFAULT': '8px',
+                        'md': '8px',
+                        'lg': '12px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '24px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Inter"', 'sans-serif'],
+                        'headline': ['"Inter"', 'sans-serif'],
+                        'title': ['"Inter"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif'],
+                        'label': ['"Inter"', 'sans-serif'],
+                        'mono': ['"JetBrains Mono"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+                        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+                        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+                        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+                        'mono-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '120ms',
+                        'surface-enter': '200ms',
+                        'surface-exit': '150ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
     <style>
-        /* =========================================================
-                   1. TEMA DEĞİŞKENLERİ  (diğer sayfalarla birebir aynı)
-                   ========================================================= */
-        :root {
-            --app-bg: #F6F4EF;
-            --surface: #FFFFFF;
-            --surface-soft: #FBFAF7;
-            --border: #E3DED3;
-            --border-soft: #EEEAE2;
-            --text: #2A2925;
-            --text-2: #4F4C45;
-            --text-muted: #8A857B;
-            --sage: #9DBBA4;
-            --sage-strong: #4D7A5B;
-            --sage-hover: #436C50;
-            --sage-soft: #E1ECE3;
-            --sage-tint: #F1F6F2;
-            --peach: #F0C9AE;
-            --peach-strong: #B2643A;
-            --peach-soft: #FBEADF;
-            --radius: 8px;
-            --radius-sm: 6px;
-        }
-
-        /* =========================================================
-                   2. GENEL
-                   ========================================================= */
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-            font-size: 14px;
-            color: var(--text);
-            background: var(--app-bg);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        /* =========================================================
-                   3. SAYFA YERLEŞİMİ
-                   ========================================================= */
-        .error-page {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            padding: 28px 40px;
-        }
-
-        /* Logo (diğer sayfalardaki ile aynı) */
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            align-self: flex-start;
-        }
-
-        .brand-name {
-            font-size: 17px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            line-height: 1.1;
-        }
-
-        .brand-tagline {
-            display: block;
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-muted);
-            letter-spacing: 0;
-        }
-
-        .error-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            max-width: 520px;
-            margin: 0 auto;
-            padding: 48px 0;
-            text-align: center;
-        }
-
-        /* "4 ✉ 4" görseli */
-        .error-code {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 28px;
-            font-size: 88px;
-            font-weight: 700;
-            line-height: 1;
-            letter-spacing: -0.04em;
-            color: #CFE0D3;
-            user-select: none;
-        }
-
-        .error-code-icon {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 84px;
-            height: 84px;
-            border: 1px solid #CFE0D3;
-            border-radius: 50%;
-            background: var(--surface);
-            color: var(--sage-strong);
-            font-size: 34px;
-        }
-
-        .error-label {
+        .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
             display: inline-block;
-            margin-bottom: 12px;
-            padding: 3px 10px;
-            border-radius: 4px;
-            background: var(--sage-soft);
-            color: var(--sage-strong);
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .error-title {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .error-text {
-            margin: 10px 0 0;
-            font-size: 15px;
-            line-height: 1.6;
-            color: var(--text-2);
-        }
-
-        /* Butonlar (diğer sayfalarla aynı ölçüler) */
-        .error-actions {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 28px;
-        }
-
-        .btn-primary-app,
-        .btn-outline-app {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            height: 40px;
-            padding: 0 18px;
-            border-radius: var(--radius);
-            font-size: 14px;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
             white-space: nowrap;
-            transition: background-color .15s, border-color .15s, color .15s;
-        }
-
-        .btn-primary-app {
-            border: 0;
-            background: var(--sage-strong);
-            color: #fff;
-            font-weight: 600;
-        }
-
-            .btn-primary-app:hover {
-                background: var(--sage-hover);
-                color: #fff;
-            }
-
-        .btn-outline-app {
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-2);
-            font-weight: 500;
-        }
-
-            .btn-outline-app:hover {
-                background: var(--surface-soft);
-                border-color: #D3CDC1;
-                color: var(--text);
-            }
-
-            .btn-outline-app i {
-                color: var(--text-muted);
-            }
-
-            .btn-primary-app:focus-visible,
-            .btn-outline-app:focus-visible {
-                outline: none;
-                box-shadow: 0 0 0 3px var(--app-bg), 0 0 0 5px var(--sage);
-            }
-
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-top: 16px;
-            padding: 0;
-            border: 0;
-            background: none;
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--text-muted);
-        }
-
-            .back-link:hover {
-                color: var(--text);
-            }
-
-        /* Yardımcı bağlantılar */
-        .helpful-links {
-            width: 100%;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-        }
-
-        .helpful-title {
-            margin: 0 0 12px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: .06em;
-            text-transform: uppercase;
-            color: var(--text-muted);
-        }
-
-        .helpful-list {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-            .helpful-list a {
-                display: inline-flex;
-                align-items: center;
-                gap: 6px;
-                padding: 6px 12px;
-                border: 1px solid var(--border-soft);
-                border-radius: var(--radius-sm);
-                background: var(--surface);
-                font-size: 13px;
-                color: var(--text-2);
-                transition: border-color .15s, color .15s;
-            }
-
-                .helpful-list a:hover {
-                    border-color: var(--sage);
-                    color: var(--sage-strong);
-                }
-
-            .helpful-list i {
-                color: var(--text-muted);
-            }
-
-            .helpful-list a:hover i {
-                color: var(--sage-strong);
-            }
-
-        .error-footer {
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        /* =========================================================
-                   4. RESPONSIVE
-                   ========================================================= */
-        @@media (max-width: 575.98px) {
-            .error-page
-
-        {
-            padding: 20px 16px;
-        }
-
-        .error-content {
-            padding: 32px 0;
-        }
-
-        .error-code {
-            font-size: 64px;
-            gap: 10px;
-            margin-bottom: 22px;
-        }
-
-        .error-code-icon {
-            width: 62px;
-            height: 62px;
-            font-size: 26px;
-        }
-
-        .error-title {
-            font-size: 20px;
-        }
-
-        .error-text {
-            font-size: 14px;
-        }
-
-        .error-actions {
-            flex-direction: column;
-            width: 100%;
-        }
-
-            .error-actions a {
-                width: 100%;
-            }
-
+            direction: ltr;
+            vertical-align: middle;
         }
     </style>
 </head>
-<body>
-
-    <!--
-        Error/NotFound.cshtml  (sidebar ve navbar yok)
-        MVC'de bu sayfa örneğin app.UseStatusCodePagesWithReExecute("/Error/{0}")
-        ile 404 durumunda gösterilebilir.
-    -->
-    <div class="error-page">
-
-        <a href="#" class="brand" aria-label="Postane ana sayfa">
-            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#4D7A5B" />
-                <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-                <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
-            </svg>
-            <span class="brand-name">
-                Postane
-                <span class="brand-tagline">Kurumsal E-posta</span>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex flex-col justify-between p-gutter-md sm:p-gutter-lg">
+    <header class="w-full max-w-5xl mx-auto">
+        <a asp-controller="Message" asp-action="Inbox" class="inline-flex items-center gap-gutter-sm text-on-surface hover:opacity-90 transition-opacity duration-state-change">
+            <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mail</span>
+            </span>
+            <span class="flex flex-col text-left">
+                <span class="font-title text-title-md text-on-surface leading-tight">PostaKutum</span>
+                <span class="font-body text-body-sm text-on-surface-variant leading-tight">Kurumsal E-posta</span>
             </span>
         </a>
+    </header>
 
-        <main class="error-content">
-
-            <div class="error-code" aria-hidden="true">
-                <span>4</span>
-                <span class="error-code-icon"><i class="bi bi-envelope-x"></i></span>
-                <span>4</span>
+    <main class="flex-1 flex items-center justify-center py-gutter-lg">
+        <div class="w-full max-w-lg bg-surface border border-outline-variant rounded p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-md">
+            <div class="w-16 h-16 rounded-full bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[32px]" aria-hidden="true">search_off</span>
             </div>
 
-            <span class="error-label">Hata 404</span>
-            <h1 class="error-title">Aradığınız sayfa bulunamadı</h1>
-            <p class="error-text">
-                Bu adres taşınmış, silinmiş ya da hiç var olmamış olabilir.
-                Adresi kontrol edebilir veya aşağıdaki bağlantılarla devam edebilirsiniz.
+            <span class="font-display text-display-lg text-on-surface tabular-nums">404</span>
+
+            <h1 class="font-headline text-headline-md text-on-surface">Sayfa Bulunamadı</h1>
+
+            <p class="font-body text-body-md text-on-surface-variant max-w-md">
+                Aradığınız sayfa veya ileti taşınmış, silinmiş ya da hiç var olmamış olabilir. Adresi kontrol edebilir veya aşağıdaki bağlantılarla devam edebilirsiniz.
             </p>
 
-            <div class="error-actions">
-                <!-- MVC'de: asp-controller="Message" asp-action="Inbox" -->
-                <a href="#" class="btn-primary-app">
-                    <i class="bi bi-inbox"></i>
-                    Gelen Kutusuna Dön
+            <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-gutter-sm mt-2">
+                <a asp-controller="Message" asp-action="Inbox" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-state-change shadow-sm">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+                    <span>Gelen Kutusuna Dön</span>
                 </a>
-                <!-- MVC'de: asp-controller="Dashboard" asp-action="Index" -->
-                <a href="#" class="btn-outline-app">
-                    <i class="bi bi-grid"></i>
-                    Dashboard'a Git
+
+                <a asp-controller="Message" asp-action="CreateMessage" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container font-label text-label-lg transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+                    <span>Yeni Mesaj</span>
                 </a>
             </div>
 
-            <button type="button" class="back-link" id="backButton">
-                <i class="bi bi-arrow-left"></i>
-                Önceki sayfaya dön
+            <button type="button" id="backButton" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                <span>Önceki Sayfaya Dön</span>
             </button>
 
-            <nav class="helpful-links" aria-labelledby="helpfulTitle">
-                <h2 class="helpful-title" id="helpfulTitle">Şunlar işinize yarayabilir</h2>
-                <ul class="helpful-list">
-                    <li><a href="#"><i class="bi bi-pencil-square"></i>Yeni Mesaj</a></li>
-                    <li><a href="#"><i class="bi bi-send"></i>Gönderilenler</a></li>
-                    <li><a href="#"><i class="bi bi-person"></i>Profilim</a></li>
-                    <li><a href="#"><i class="bi bi-question-circle"></i>Yardım</a></li>
-                </ul>
-            </nav>
-        </main>
+            <div class="w-full pt-gutter-md mt-2 border-t border-outline-variant">
+                <p class="font-label text-label-sm uppercase tracking-wider text-on-surface-variant mb-gutter-sm">
+                    Hızlı Erişim
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-gutter-sm">
+                    <a asp-controller="Message" asp-action="SendBox" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container-low font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">send</span>
+                        <span>Gönderilenler</span>
+                    </a>
+                    <a asp-controller="Message" asp-action="MarkedMessage" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container-low font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">star</span>
+                        <span>Yıldızlılar</span>
+                    </a>
+                    <a asp-controller="Message" asp-action="DeletedMessage" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface hover:bg-surface-container-low font-label text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span>
+                        <span>Çöp Kutusu</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
 
-        <p class="error-footer mb-0">© 2026 Postane · Kurumsal E-posta Yönetim Sistemi</p>
-    </div>
+    <footer class="w-full max-w-5xl mx-auto text-center">
+        <p class="font-body text-body-sm text-on-surface-variant">
+            PostaKutum · Kurumsal E-posta Yönetim Sistemi
+        </p>
+    </footer>
 
     <script>
-        // Tarayıcı geçmişinde önceki sayfa varsa oraya döner,
-        // yoksa buton gizlenir (sayfa doğrudan açılmışsa).
-        const backButton = document.getElementById('backButton');
-
-        if (window.history.length > 1) {
-            backButton.addEventListener('click', () => window.history.back());
-        } else {
-            backButton.hidden = true;
-        }
+        (function () {
+            var backButton = document.getElementById('backButton');
+            if (!backButton) return;
+            if (window.history.length > 1) {
+                backButton.addEventListener('click', function () {
+                    window.history.back();
+                });
+            } else {
+                backButton.classList.add('hidden');
+            }
+        })();
     </script>
 </body>
 </html>

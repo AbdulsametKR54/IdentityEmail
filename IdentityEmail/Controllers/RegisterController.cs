@@ -1,21 +1,21 @@
 ﻿using System.Security.Cryptography;
 using IdentityEmail.Entities;
 using IdentityEmail.Models;
-using MailKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
+using IdentityEmail.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using MimeKit;
 
 namespace IdentityEmail.Controllers
 {
     public class RegisterController : Controller
     {
         private readonly UserManager<AppUser> _userManager;
-        public RegisterController(UserManager<AppUser> userManager)
+        private readonly EmailService _emailService;
+
+        public RegisterController(UserManager<AppUser> userManager, EmailService emailService)
         {
             _userManager = userManager;
+            _emailService = emailService;
         }
 
         [HttpGet]
@@ -27,58 +27,47 @@ namespace IdentityEmail.Controllers
         [HttpPost]
         public async Task<IActionResult> SignUp(UserRegisterViewModal userRegisterViewModal)
         {
-            DateTime currentTime = DateTime.Now;
             if (!ModelState.IsValid)
             {
                 return View(userRegisterViewModal);
             }
 
-            Random random = new Random();
-            int validationCode = random.Next(100000, 1000000);
+            int validationCode = RandomNumberGenerator.GetInt32(100000, 1000000);
+            DateTime expirationTime = DateTime.Now.AddMinutes(5);
 
-            AppUser appUser = new AppUser()
+            AppUser appUser = new AppUser
             {
                 Name = userRegisterViewModal.Name,
                 Surname = userRegisterViewModal.Surname,
                 Email = userRegisterViewModal.Email,
                 UserName = userRegisterViewModal.Username,
                 ValidCode = validationCode,
-                ValidCodeSentAt = currentTime.AddMinutes(5) // Set the expiration time for the validation code
+                ValidCodeSentAt = expirationTime
             };
 
             var result = await _userManager.CreateAsync(appUser, userRegisterViewModal.Password);
             if (result.Succeeded)
             {
-                MimeMessage mimeMessage = new MimeMessage();
-
-                MailboxAddress mailboxAddressFrom = new MailboxAddress("Identity Postane", "itstajyer71@gmail.com");
-                MailboxAddress mailboxAddressTo = new MailboxAddress(userRegisterViewModal.Name + " " + userRegisterViewModal.Surname, userRegisterViewModal.Email);
-
-                mimeMessage.From.Add(mailboxAddressFrom);
-                mimeMessage.To.Add(mailboxAddressTo); 
-                mimeMessage.Subject = "Doğrulama Kodu";
-
-                var bodyBuilder = new BodyBuilder();
-                bodyBuilder.TextBody = "Doğrulama Kodunuz: " + validationCode;
-                mimeMessage.Body = bodyBuilder.ToMessageBody();
-
-                using (SmtpClient smtpClient = new SmtpClient())
+                try
                 {
-                    await smtpClient.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls);
-                  
-                    await smtpClient.AuthenticateAsync("itstajyer71@gmail.com", "vfikeqgjhwbckfow");
-                    await smtpClient.SendAsync(mimeMessage);
-                    await smtpClient.DisconnectAsync(true);
+                    await _emailService.SendEmailAsync(
+                        toEmail: appUser.Email!,
+                        toName: $"{appUser.Name} {appUser.Surname}".Trim(),
+                        subject: "Doğrulama Kodu",
+                        bodyText: $"Doğrulama Kodunuz: {validationCode}"
+                    );
+                }
+                catch
+                {
+                    TempData["ErrorMessage"] = "Kullanıcı oluşturuldu ancak doğrulama e-postası gönderilemedi. Yeni kod isteyebilirsiniz.";
                 }
 
-                return RedirectToAction("ConfirmEmailCode", new { email = userRegisterViewModal.Email });
+                return RedirectToAction(nameof(ConfirmEmailCode), new { email = userRegisterViewModal.Email });
             }
-            else
+
+            foreach (var item in result.Errors)
             {
-                foreach (var item in result.Errors)
-                {
-                    ModelState.AddModelError("", item.Description);
-                }
+                ModelState.AddModelError("", item.Description);
             }
 
             return View(userRegisterViewModal);
@@ -97,11 +86,20 @@ namespace IdentityEmail.Controllers
         [HttpPost]
         public async Task<IActionResult> ConfirmEmailCode(UserRegisterViewModal model, int code)
         {
-            DateTime currentTime= DateTime.Now;
-            var user = _userManager.Users.FirstOrDefault(x => x.Email == model.Email);
-            if (user == null) 
+            if (string.IsNullOrWhiteSpace(model.Email))
+            {
+                ModelState.AddModelError("", "E-posta adresi bulunamadı.");
                 return View(model);
-            if(user.ValidCodeSentAt>=currentTime)
+            }
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+            {
+                ModelState.AddModelError("", "Kullanıcı bulunamadı.");
+                return View(model);
+            }
+
+            if (user.ValidCodeSentAt >= DateTime.Now)
             {
                 if (user.ValidCode == code)
                 {
@@ -109,23 +107,22 @@ namespace IdentityEmail.Controllers
                     await _userManager.UpdateAsync(user);
                     return RedirectToAction("SignIn", "Login");
                 }
-                else
-                {
-                     ModelState.AddModelError("", "Doğrulama kodu hatalı.");
-                }
+
+                ModelState.AddModelError("", "Doğrulama kodu hatalı.");
             }
             else
             {
                 ModelState.AddModelError("", "Doğrulama kodu süresi dolmuş.");
             }
-                return View(model);
+
+            return View(model);
         }
 
         [HttpPost]
         public async Task<IActionResult> ResendCode(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
-                return RedirectToAction("ConfirmEmailCode", new { email });
+                return RedirectToAction(nameof(ConfirmEmailCode), new { email });
 
             var user = await _userManager.FindByEmailAsync(email);
             if (user != null && !user.EmailConfirmed)
@@ -138,26 +135,13 @@ namespace IdentityEmail.Controllers
 
                 try
                 {
-                    var mimeMessage = new MimeMessage();
-                    mimeMessage.From.Add(new MailboxAddress("Identity Postane", "itstajyer71@gmail.com"));
-                    mimeMessage.To.Add(new MailboxAddress($"{user.Name} {user.Surname}", user.Email));
-                    mimeMessage.Subject = "Doğrulama Kodu";
+                    await _emailService.SendEmailAsync(
+                        toEmail: user.Email!,
+                        toName: $"{user.Name} {user.Surname}".Trim(),
+                        subject: "Doğrulama Kodu",
+                        bodyText: $"Doğrulama Kodunuz: {newCode}"
+                    );
 
-                    var bodyBuilder = new BodyBuilder
-                    {
-                        TextBody = $"Doğrulama Kodunuz: {newCode}"
-                    };
-                    mimeMessage.Body = bodyBuilder.ToMessageBody();
-
-                    using (var smtpClient = new SmtpClient())
-                    {
-                        await smtpClient.ConnectAsync("smtp.gmail.com", 587, SecureSocketOptions.StartTls);
-                        await smtpClient.AuthenticateAsync("itstajyer71@gmail.com", "vfikeqgjhwbckfow");
-                        await smtpClient.SendAsync(mimeMessage);
-                        await smtpClient.DisconnectAsync(true);
-                    }
-
-                    // Mail gerçekten gönderildikten sonra başarı mesajını ekle
                     TempData["SuccessMessage"] = "Yeni doğrulama kodu e-posta adresinize gönderildi.";
                 }
                 catch
@@ -166,7 +150,7 @@ namespace IdentityEmail.Controllers
                 }
             }
 
-            return RedirectToAction("ConfirmEmailCode", new { email = email });
+            return RedirectToAction(nameof(ConfirmEmailCode), new { email });
         }
     }
 }

@@ -1,87 +1,127 @@
-﻿<!-- =====================================================
-_Sidebar.cshtml
-===================================================== -->
+﻿<aside id="appSidebar" class="w-64 shrink-0 bg-sidebar border-r border-outline-variant flex flex-col justify-between p-gutter-md">
+    <div class="flex flex-col gap-gutter-md">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-gutter-sm pt-1">
+            <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center shadow-sm">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mark_email_read</span>
+            </div>
+            <span class="font-title text-title-lg text-on-surface">PostaKutum</span>
+        </div>
 
-<aside class="app-sidebar" id="appSidebar">
+        <!-- Yeni Mesaj -->
+        <a asp-controller="Message" asp-action="CreateMessage" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+            <span class="font-label text-label-lg">Yeni Mesaj</span>
+        </a>
 
+        <!-- Ana Menü -->
+        <nav aria-label="Ana Menü" class="flex flex-col gap-0.5">
+            <a asp-controller="Message" asp-action="Inbox" class="sidebar-nav-item flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">inbox</span>
+                    <span class="font-label text-label-lg">Gelen Kutusu</span>
+                </span>
+                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-primary text-on-primary tabular-nums">
+                    <span id="sidebarUnreadCount" class="font-label text-label-sm">@(ViewBag.UnreadCount ?? 0)</span>
+                </span>
+            </a>
+            <a asp-controller="Message" asp-action="Sendbox" class="sidebar-nav-item flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+                    <span class="font-label text-label-lg">Gönderilenler</span>
+                </span>
+            </a>
+            <a asp-controller="Message" asp-action="Drafts" class="sidebar-nav-item flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">drafts</span>
+                    <span class="font-label text-label-lg">Taslaklar</span>
+                </span>
+            </a>
+            <a asp-controller="Message" asp-action="MarkedMessage" class="sidebar-nav-item flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">star</span>
+                    <span class="font-label text-label-lg">Yıldızlılar</span>
+                </span>
+            </a>
+            <a asp-controller="Message" asp-action="DeletedMessage" class="sidebar-nav-item flex items-center justify-between px-gutter-sm py-1.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                <span class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+                    <span class="font-label text-label-lg">Çöp Kutusu</span>
+                </span>
+            </a>
+        </nav>
 
-	<div class="sidebar-brand">
-		<!-- Logo: zarf + bildirim noktası -->
-		<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-			<rect width="32" height="32" rx="8" fill="#4D7A5B" />
-			<rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-			<path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-			<circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
-		</svg>
-		<div class="sidebar-brand-name">
-			Postane
-			<span class="sidebar-brand-tagline">Kurumsal E-posta</span>
-		</div>
-	</div>
+        <!-- Etiketler -->
+        <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-1">
+            <span class="font-label text-label-md text-outline px-gutter-sm uppercase tracking-wider">Etiketler</span>
+            <nav aria-label="Etiketler" class="flex flex-col gap-0.5">
+                <a asp-controller="Message" asp-action="Inbox" asp-route-category="İş" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-work" aria-hidden="true"></span>
+                    <span class="font-body text-body-md">İş</span>
+                </a>
+                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Kişisel" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-personal" aria-hidden="true"></span>
+                    <span class="font-body text-body-md">Kişisel</span>
+                </a>
+                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Önemli" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-important" aria-hidden="true"></span>
+                    <span class="font-body text-body-md">Önemli</span>
+                </a>
+                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Eğitim" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-training" aria-hidden="true"></span>
+                    <span class="font-body text-body-md">Eğitim</span>
+                </a>
+                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Finans" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-finance" aria-hidden="true"></span>
+                    <span class="font-body text-body-md">Finans</span>
+                </a>
+                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Diğer" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-other" aria-hidden="true"></span>
+                    <span class="font-body text-body-md">Diğer</span>
+                </a>
+            </nav>
+        </div>
+    </div>
 
-
-	<div class="sidebar-compose">
-		<a href="#" class="btn-compose">
-			<i class="bi bi-pencil-square"></i>
-			Yeni Mesaj
-		</a>
-	</div>
-
-
-	<nav class="sidebar-nav">
-		<div class="sidebar-heading">Ana Menü</div>
-		<ul class="sidebar-menu">
-			<li><a href="#" class="sidebar-link"><i class="bi bi-grid"></i>Dashboard</a></li>
-			<li>
-				<a href="#" class="sidebar-link active">
-					<i class="bi bi-inbox"></i>Gelen Kutusu
-					<span class="sidebar-count" id="sidebarUnreadCount">4</span>
-				</a>
-			</li>
-			<li><a href="#" class="sidebar-link"><i class="bi bi-send"></i>Gönderilenler</a></li>
-			<li>
-				<a href="#" class="sidebar-link">
-					<i class="bi bi-file-earmark-text"></i>Taslaklar
-					<span class="sidebar-count">2</span>
-				</a>
-			</li>
-			<li>
-				<a href="#" class="sidebar-link">
-					<i class="bi bi-star"></i>Yıldızlı Mesajlar
-					<span class="sidebar-count" id="sidebarStarredCount">3</span>
-				</a>
-			</li>
-			<li><a href="#" class="sidebar-link"><i class="bi bi-trash3"></i>Çöp Kutusu</a></li>
-		</ul>
-
-
-		<div class="sidebar-heading">Hesap</div>
-		<ul class="sidebar-menu">
-			<li><a href="#" class="sidebar-link"><i class="bi bi-person"></i>Profilim</a></li>
-			<li><a href="#" class="sidebar-link"><i class="bi bi-gear"></i>Ayarlar</a></li>
-		</ul>
-
-
-		<div class="sidebar-heading">Etiketler</div>
-		<ul class="sidebar-menu">
-			<li><a href="#" class="sidebar-link"><i class="bi bi-tag-fill tag-work"></i>İş</a></li>
-			<li><a href="#" class="sidebar-link"><i class="bi bi-tag-fill tag-personal"></i>Kişisel</a></li>
-			<li><a href="#" class="sidebar-link"><i class="bi bi-tag-fill tag-important"></i>Önemli</a></li>
-		</ul>
-	</nav>
-
-
-	<div class="sidebar-storage">
-		<div class="storage-title">
-			<span><i class="bi bi-hdd me-1"></i> Depolama</span>
-			<span>%24</span>
-		</div>
-		<div class="storage-bar"><span style="width: 24%;"></span></div>
-		<div class="storage-text">2,4 GB / 10 GB kullanıldı</div>
-	</div>
+    <div class="pt-gutter-sm border-t border-outline-variant px-gutter-sm">
+        <p class="font-body text-body-sm text-outline">PostaKutum Kurumsal v2.4</p>
+    </div>
 </aside>
 
+<div id="sidebarBackdrop" class="hidden fixed inset-0 bg-on-background/35 z-30"></div>
 
-<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<script>
+    (function () {
+        var items = document.querySelectorAll('#appSidebar .sidebar-nav-item');
+        var currentPath = window.location.pathname.toLowerCase();
+        var currentCategory = new URLSearchParams(window.location.search).get('category');
 
+        function setActive(target) {
+            items.forEach(function (el) {
+                el.classList.remove('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+                el.classList.add('text-on-surface-variant');
+                el.removeAttribute('aria-current');
+            });
+            if (target) {
+                target.classList.remove('text-on-surface-variant');
+                target.classList.add('bg-primary-container', 'text-on-primary-container', 'font-semibold');
+                target.setAttribute('aria-current', 'page');
+            }
+        }
 
+        items.forEach(function (item) {
+            var href = (item.getAttribute('href') || '').toLowerCase();
+            if (currentCategory) {
+                if (href.indexOf('category=' + currentCategory.toLowerCase()) !== -1) {
+                    setActive(item);
+                }
+            } else if (href && currentPath.indexOf(href) !== -1 && href.indexOf('category=') === -1) {
+                setActive(item);
+            }
+
+            item.addEventListener('click', function () {
+                setActive(item);
+            });
+        });
+    })();
+</script>

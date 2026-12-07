@@ -4,24 +4,23 @@
 
 <!DOCTYPE html>
 <html lang="tr">
+<head>
 	@await Component.InvokeAsync("_MessageLayoutStyleComponentPartial")
-<body>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+	<div class="min-h-screen flex bg-background">
+		@await Component.InvokeAsync("_MessageLayoutSidebarComponentPartial")
 
+		<div class="flex-1 flex flex-col min-w-0">
+			@await Component.InvokeAsync("_MessageLayoutNavbarComponentPartial")
 
-	@await Component.InvokeAsync("_MessageLayoutSidebarComponentPartial")
+			<main class="flex-1 p-gutter-lg flex flex-col gap-gutter-md">
+				@RenderBody()
+			</main>
 
-<!-- =====================================================
-_Layout.cshtml — ana alan
-===================================================== -->
-<div class="app-main">
-
-
-		@await Component.InvokeAsync("_MessageLayoutNavbarComponentPartial")
-
-		@RenderBody();
-
-
-
-	@await Component.InvokeAsync("_MessageLayoutScriptsComponentPartial")
+			@await Component.InvokeAsync("_MessageLayoutScriptsComponentPartial")
+			@await RenderSectionAsync("Scripts", required: false)
+		</div>
+	</div>
 </body>
 </html>

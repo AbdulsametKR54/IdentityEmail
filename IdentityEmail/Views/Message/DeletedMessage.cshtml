@@ -1,0 +1,206 @@
+﻿@using System.Globalization
+@using IdentityEmail.Entities
+@model List<MessageUser>
+
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalDeleted = Model?.Count ?? 0;
+}
+
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    public string PersonName(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return "Bilinmeyen";
+        var local = email.Split('@')[0].Replace('.', ' ').Replace('_', ' ').Replace('-', ' ');
+        return Tr.TextInfo.ToTitleCase(local.ToLower(Tr));
+    }
+
+    public string FormatDate(DateTime date)
+    {
+        var today = DateTime.Today;
+        if (date.Date == today) return date.ToString("HH:mm", Tr);
+        if (date.Date == today.AddDays(-1)) return "Dün";
+        if (date.Year == today.Year) return date.ToString("d MMM", Tr);
+        return date.ToString("d MMM yyyy", Tr);
+    }
+
+    public string Preview(string? text, int max = 160)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        var clean = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", " ").Trim();
+        return clean.Length <= max ? clean : clean.Substring(0, max).TrimEnd() + "…";
+    }
+}
+
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">Çöp Kutusu</h1>
+        <span class="font-body text-body-sm text-on-surface-variant">Silinen iletiler 30 gün sonra otomatik temizlenir.</span>
+        <span class="px-2.5 py-1 rounded-full bg-error-container text-on-error-container font-label text-label-md tabular-nums">
+            <span id="deletedTotalCount">@totalDeleted</span> İleti
+        </span>
+    </div>
+
+    @if (totalDeleted > 0)
+    {
+        <button id="empty-trash-btn" type="button" data-mode="empty-all" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded border border-error/30 bg-surface text-error hover:bg-error-container/40 transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete_forever</span>
+            <span class="font-label text-label-lg">Çöp Kutusunu Boşalt</span>
+        </button>
+    }
+</div>
+
+<!-- Trash List Card -->
+<section class="bg-surface border border-outline-variant rounded shadow-sm overflow-hidden">
+    @if (Model != null && Model.Any())
+    {
+        <ul id="trash-list" class="divide-y divide-outline-variant">
+            @foreach (var item in Model)
+            {
+                var mail = item.Message;
+                if (mail == null) continue;
+
+                var sender = PersonName(mail.SenderEmail);
+
+                <li class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-4 hover:bg-surface-container-low transition-colors duration-state-change">
+                    <div class="flex flex-col gap-1 min-w-0 flex-1">
+                        <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="font-label text-label-lg text-on-surface hover:underline truncate">
+                            @mail.Subject
+                        </a>
+                        <p class="font-body text-body-md text-on-surface-variant truncate">
+                            @sender — @Preview(mail.MessageDetail)
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-gutter-sm shrink-0">
+                        <time datetime="@mail.SendDate.ToString("s")" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)" class="font-body text-body-sm text-on-surface-variant tabular-nums mr-2">
+                            @FormatDate(mail.SendDate)
+                        </time>
+
+                        <form asp-controller="Message" asp-action="DeletedMessage" asp-route-id="@mail.MessageId" method="post" class="inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low transition-colors duration-state-change">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restore_from_trash</span>
+                                <span class="font-label text-label-md">Geri Yükle</span>
+                            </button>
+                        </form>
+
+                        <button type="button"
+                                data-mode="single"
+                                data-message-id="@mail.MessageId"
+                                data-subject="@mail.Subject"
+                                class="delete-perm-btn inline-flex items-center gap-1 px-3 py-1.5 rounded bg-error text-on-error hover:opacity-90 transition-opacity">
+                            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_forever</span>
+                            <span class="font-label text-label-md">Kalıcı Olarak Sil</span>
+                        </button>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">delete</span>
+            <span class="font-label text-label-lg text-on-surface">Çöp kutunuz boş</span>
+            <span class="font-body text-body-sm">Sildiğiniz iletiler geri yükleyebilmeniz için burada saklanır.</span>
+        </div>
+    }
+</section>
+
+<!-- Tekil Kalıcı Silme Formu -->
+<form id="single-perm-delete-form" asp-controller="Message" asp-action="PermanentDeleteMessage" method="post" class="hidden">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="perm-delete-message-id" name="id" value="" />
+</form>
+
+<!-- Çöp Kutusunu Boşalt Formu -->
+<form id="empty-trash-form" asp-controller="Message" asp-action="EmptyTrash" method="post" class="hidden">
+    @Html.AntiForgeryToken()
+</form>
+
+<!-- Silme Onay Modalı -->
+<dialog id="delete-confirm-dialog" role="alertdialog" data-component-id="modal-alert" data-component-type="modal" data-component-variant="alert" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-desc" class="bg-surface border border-outline-variant rounded-lg p-gutter-lg shadow-xl max-w-md w-full backdrop:bg-on-surface/40">
+    <header class="flex items-center gap-gutter-sm mb-gutter-sm">
+        <span class="material-symbols-outlined text-[24px] text-error" aria-hidden="true">warning</span>
+        <h2 id="delete-modal-title" class="font-title text-title-lg text-on-surface">Kalıcı olarak silinsin mi?</h2>
+    </header>
+    <div id="delete-modal-desc" class="mb-gutter-lg">
+        <p id="delete-modal-text" class="font-body text-body-md text-on-surface-variant">
+            Bu ileti kalıcı olarak silinecek ve bir daha geri yüklenemeyecektir. Devam etmek istiyor musunuz?
+        </p>
+    </div>
+    <footer class="flex items-center justify-end gap-gutter-sm">
+        <button id="cancel-delete-btn" type="button" class="px-gutter-md py-gutter-sm rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low">
+            <span class="font-label text-label-lg">Vazgeç</span>
+        </button>
+        <button id="confirm-delete-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-error text-on-error hover:opacity-90">
+            <span class="font-label text-label-lg">Kalıcı Olarak Sil</span>
+        </button>
+    </footer>
+</dialog>
+
+@section Scripts {
+    <script>
+        (function () {
+            var dialog = document.getElementById('delete-confirm-dialog');
+            var cancelBtn = document.getElementById('cancel-delete-btn');
+            var confirmBtn = document.getElementById('confirm-delete-btn');
+            var modalTitle = document.getElementById('delete-modal-title');
+            var modalText = document.getElementById('delete-modal-text');
+
+            var singleForm = document.getElementById('single-perm-delete-form');
+            var singleIdInput = document.getElementById('perm-delete-message-id');
+            var emptyTrashForm = document.getElementById('empty-trash-form');
+
+            var pendingMode = null;
+
+            document.querySelectorAll('.delete-perm-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    pendingMode = 'single';
+                    if (singleIdInput) {
+                        singleIdInput.value = btn.getAttribute('data-message-id') || '';
+                    }
+                    var subject = btn.getAttribute('data-subject') || 'Bu ileti';
+                    if (modalTitle) modalTitle.textContent = 'Kalıcı olarak silinsin mi?';
+                    if (modalText) modalText.textContent = '"' + subject + '" kalıcı olarak silinecek ve bir daha geri yüklenemeyecektir. Devam etmek istiyor musunuz?';
+                    if (dialog && dialog.showModal) dialog.showModal();
+                });
+            });
+
+            var emptyBtn = document.getElementById('empty-trash-btn');
+            if (emptyBtn) {
+                emptyBtn.addEventListener('click', function () {
+                    pendingMode = 'empty-all';
+                    if (modalTitle) modalTitle.textContent = 'Çöp kutusu boşaltılsın mı?';
+                    if (modalText) modalText.textContent = 'Çöp kutusundaki tüm iletiler kalıcı olarak silinecek ve geri yüklenemeyecektir. Devam etmek istiyor musunuz?';
+                    if (dialog && dialog.showModal) dialog.showModal();
+                });
+            }
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', function () {
+                    pendingMode = null;
+                    if (dialog && dialog.close) dialog.close();
+                });
+            }
+
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', function () {
+                    if (dialog && dialog.close) dialog.close();
+                    if (pendingMode === 'single' && singleForm && singleIdInput && singleIdInput.value) {
+                        singleForm.submit();
+                    } else if (pendingMode === 'empty-all' && emptyTrashForm) {
+                        emptyTrashForm.submit();
+                    }
+                });
+            }
+        })();
+    </script>
+}
