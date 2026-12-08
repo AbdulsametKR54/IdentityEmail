@@ -13,7 +13,7 @@ namespace IdentityEmail.Controllers
     {
         private readonly EmailContext _context;
         private readonly UserManager<AppUser> _userManager;
-        public MessageController(EmailContext context,UserManager<AppUser> userManager)
+        public MessageController(EmailContext context, UserManager<AppUser> userManager)
         {
             _context = context;
             _userManager = userManager;
@@ -30,7 +30,7 @@ namespace IdentityEmail.Controllers
                 .Where(mu => mu.UserId == user.Id && mu.IsDeleted || mu.UserId == null)
                 .Select(mu => mu.MessageId)
                 .ToListAsync();
-            
+
             var starredMessageIds = await _context.MessageUsers
                 .Where(mu => mu.UserId == user.Id && mu.IsStared && !mu.IsDeleted)
                 .Select(mu => mu.MessageId)
@@ -47,7 +47,7 @@ namespace IdentityEmail.Controllers
         public async Task<IActionResult> SendBox()
         {
             var value = await _userManager.GetUserAsync(User);
-            if(value==null)
+            if (value == null)
             {
                 return View(null);
             }
@@ -73,8 +73,23 @@ namespace IdentityEmail.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> CreateMessage(string? replyTo = null, string? subject = null, int? forwardId = null)
+        public async Task<IActionResult> CreateMessage(string? replyTo = null, string? subject = null, int? forwardId = null, int? draftId = null)
         {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (draftId.HasValue && user != null && !string.IsNullOrWhiteSpace(user.Email))
+            {
+                var draft = await _context.Messages
+                    .FirstOrDefaultAsync(m => m.MessageId == draftId.Value &&
+                                              m.SenderEmail == user.Email &&
+                                              m.IsDraft == true);
+
+                if (draft != null)
+                {
+                    return View(draft);
+                }
+            }
+
             var model = new Message();
 
             if (!string.IsNullOrWhiteSpace(replyTo))
@@ -82,28 +97,24 @@ namespace IdentityEmail.Controllers
                 model.ReceiverEmail = replyTo;
                 model.Subject = subject ?? string.Empty;
             }
-            else if (forwardId.HasValue)
+            else if (forwardId.HasValue && user != null && !string.IsNullOrWhiteSpace(user.Email))
             {
-                var user = await _userManager.GetUserAsync(User);
-                if (user != null && !string.IsNullOrWhiteSpace(user.Email))
+                var original = await _context.Messages
+                    .FirstOrDefaultAsync(m => m.MessageId == forwardId.Value &&
+                        (m.ReceiverEmail == user.Email || m.SenderEmail == user.Email));
+
+                if (original != null)
                 {
-                    var original = await _context.Messages
-                        .FirstOrDefaultAsync(m => m.MessageId == forwardId.Value &&
-                            (m.ReceiverEmail == user.Email || m.SenderEmail == user.Email));
+                    model.Subject = original.Subject.StartsWith("İlt:", StringComparison.OrdinalIgnoreCase)
+                        ? original.Subject
+                        : $"İlt: {original.Subject}";
 
-                    if (original != null)
-                    {
-                        model.Subject = original.Subject.StartsWith("İlt:", StringComparison.OrdinalIgnoreCase)
-                            ? original.Subject
-                            : $"İlt: {original.Subject}";
-
-                        model.MessageDetail =
-                            $"\n\n---------- İletilen Mesaj ----------\n" +
-                            $"Kimden: {original.SenderEmail}\n" +
-                            $"Tarih: {original.SendDate:dd.MM.yyyy HH:mm}\n" +
-                            $"Konu: {original.Subject}\n\n" +
-                            $"{original.MessageDetail}";
-                    }
+                    model.MessageDetail =
+                        $"\n\n---------- İletilen Mesaj ----------\n" +
+                        $"Kimden: {original.SenderEmail}\n" +
+                        $"Tarih: {original.SendDate:dd.MM.yyyy HH:mm}\n" +
+                        $"Konu: {original.Subject}\n\n" +
+                        $"{original.MessageDetail}";
                 }
             }
 
@@ -114,7 +125,7 @@ namespace IdentityEmail.Controllers
         public async Task<IActionResult> CreateMessage(Message message)
         {
             var values = await _userManager.GetUserAsync(User);
-            var messageController= await _userManager.FindByEmailAsync(message.ReceiverEmail);
+            var messageController = await _userManager.FindByEmailAsync(message.ReceiverEmail);
             if (messageController != null)
             {
                 if (values != null)
@@ -235,7 +246,8 @@ namespace IdentityEmail.Controllers
             }
 
             var messageUser = await _context.MessageUsers.FirstOrDefaultAsync(mu => mu.MessageId == id && mu.UserId == user.Id);
-            if (messageUser == null) {
+            if (messageUser == null)
+            {
                 _context.MessageUsers.Add(new MessageUser
                 {
                     MessageId = message.MessageId,
@@ -250,7 +262,7 @@ namespace IdentityEmail.Controllers
             }
 
             await _context.SaveChangesAsync();
-            
+
             var referer = Request.Headers.Referer.ToString();
             if (!string.IsNullOrWhiteSpace(referer) && Uri.TryCreate(referer, UriKind.Absolute, out var uri))
             {
@@ -387,27 +399,111 @@ namespace IdentityEmail.Controllers
         }
 
         [HttpPost]
-
         public async Task<IActionResult> IsDraft(Message message)
         {
-
             var values = await _userManager.GetUserAsync(User);
-            if (values != null)
+            if (values == null || string.IsNullOrWhiteSpace(values.Email))
             {
-                message.SendDate = DateTime.Now;
-                message.SenderEmail = values.Email;
-                message.MessageDetail = message.MessageDetail?.Trim() ?? string.Empty;
-                message.ReceiverEmail = message.ReceiverEmail?.Trim() ?? string.Empty;
-                message.Subject = message.Subject?.Trim() ?? string.Empty;
-                message.IsRead = false;
-                message.CategoryId = 1;
-                message.IsDraft = true;
-                _context.Messages.Add(message);
-                await _context.SaveChangesAsync();
-                return RedirectToAction("IsDraft");
+                return RedirectToAction(nameof(IsDraft));
             }
 
-            return RedirectToAction("IsDraft");
+            var receiver = message.ReceiverEmail?.Trim() ?? string.Empty;
+            var subject = string.IsNullOrWhiteSpace(message.Subject) ? "(Konu Yok)" : message.Subject.Trim();
+            var detail = message.MessageDetail?.Trim() ?? string.Empty;
+
+            if (message.MessageId > 0)
+            {
+                var existingDraft = await _context.Messages
+                    .FirstOrDefaultAsync(m => m.MessageId == message.MessageId &&
+                                              m.SenderEmail == values.Email &&
+                                              m.IsDraft == true);
+
+                if (existingDraft != null)
+                {
+                    existingDraft.ReceiverEmail = receiver;
+                    existingDraft.Subject = subject;
+                    existingDraft.MessageDetail = detail;
+                    existingDraft.SendDate = DateTime.Now;
+                    existingDraft.IsDraft = true;
+
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Taslak güncellendi.";
+                    return RedirectToAction(nameof(IsDraft));
+                }
+            }
+
+            var newDraft = new Message
+            {
+                SenderEmail = values.Email,
+                ReceiverEmail = receiver,
+                Subject = subject,
+                MessageDetail = detail,
+                SendDate = DateTime.Now,
+                IsRead = false,
+                CategoryId = 1,
+                IsDraft = true
+            };
+
+            _context.Messages.Add(newDraft);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "İleti taslaklara kaydedildi.";
+            return RedirectToAction(nameof(IsDraft));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteDraft(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return View(null);
+            }
+            var message = await _context.Messages.FirstOrDefaultAsync(m => m.IsDraft == true && m.SenderEmail == user.Email && m.MessageId == id);
+            if (message != null)
+            {
+                _context.Messages.Remove(message);
+                await _context.SaveChangesAsync();
+                TempData["SuccessMessage"] = "Taslak silindi.";
+            }
+            return RedirectToAction(nameof(IsDraft));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SendDraft(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return View(null);
+            }
+            var message = await _context.Messages.FirstOrDefaultAsync(m => m.IsDraft == true && m.SenderEmail == user.Email && m.MessageId == id);
+            if (message == null)
+            {
+                return RedirectToAction(nameof(IsDraft));
+            }
+            var receiverEmail = message.ReceiverEmail?.Trim();
+            var receiverUser = string.IsNullOrWhiteSpace(receiverEmail)
+                ? null
+                : await _userManager.FindByEmailAsync(receiverEmail);
+
+            if (receiverUser == null)
+            {
+                TempData["ErrorMessage"] = "Taslağı göndermek için geçerli ve kayıtlı bir alıcı e-posta adresi girmeniz gerekiyor.";
+                return RedirectToAction(nameof(IsDraft));
+            }
+
+            message.ReceiverEmail = receiverUser.Email!;
+            message.Subject = string.IsNullOrWhiteSpace(message.Subject) ? "(Konu Yok)" : message.Subject.Trim();
+            message.MessageDetail = message.MessageDetail?.Trim() ?? string.Empty;
+            message.IsDraft = false;
+            message.SendDate = DateTime.Now;
+            message.IsRead = false;
+
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Taslak ileti başarıyla gönderildi.";
+            return RedirectToAction("SendBox");
         }
     }
 }
