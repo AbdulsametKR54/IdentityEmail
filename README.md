@@ -10,23 +10,23 @@ Bu proje, **M&Y Yazılım Eğitim Akademi Danışmanlık** eğitim sürecinde AS
 
 | Gösterge Paneli | Global Arama |
 | :---: | :---: |
-| ![Gösterge Paneli](docs/images/dashboard.jpg) | ![Global Arama](docs/images/search.jpg) |
+| ![Gösterge Paneli](IdentityEmail/docs/images/dashboard.jpg) | ![Global Arama](IdentityEmail/docs/images/search.jpg) |
 
 | Gelen Kutusu | Mesaj Detayı |
 | :---: | :---: |
-| ![Gelen Kutusu](docs/images/inbox.jpg) | ![Mesaj Detayı](docs/images/message-detail.jpg) |
+| ![Gelen Kutusu](IdentityEmail/docs/images/inbox.jpg) | ![Mesaj Detayı](IdentityEmail/docs/images/message-detail.jpg) |
 
 | Yeni Mesaj Oluşturma | Taslaklar |
 | :---: | :---: |
-| ![Yeni Mesaj](docs/images/create-message.jpg) | ![Taslaklar](docs/images/drafts.jpg) |
+| ![Yeni Mesaj](IdentityEmail/docs/images/create-message.jpg) | ![Taslaklar](IdentityEmail/docs/images/drafts.jpg) |
 
 | Çöp Kutusu | Giriş Ekranı |
 | :---: | :---: |
-| ![Çöp Kutusu](docs/images/trash.jpg) | ![Giriş Ekranı](docs/images/login.jpg) |
+| ![Çöp Kutusu](IdentityEmail/docs/images/trash.jpg) | ![Giriş Ekranı](IdentityEmail/docs/images/login.jpg) |
 
 | Kayıt Ekranı | Şifre Kontrolü / Güncelleme |
 | :---: | :---: |
-| ![Kayıt Ekranı](docs/images/register.jpg) | ![Şifre Kontrolü](docs/images/password-control.jpg) |
+| ![Kayıt Ekranı](IdentityEmail/docs/images/register.jpg) | ![Şifre Kontrolü](IdentityEmail/docs/images/password-control.jpg) |
 
 ---
 
@@ -92,7 +92,7 @@ Proje, **Model-View-Controller (MVC)** mimari yapısı kullanılarak geliştiril
 - **Context:** Entity Framework Core aracılığıyla veritabanı işlemlerini yönetir (`EmailContext`).
 - **ViewComponents:** Tekrar eden veya kişiye özel dinamik menü/etiket bileşenlerini sunar.
 - **Views:** Razor görünümleri ile kullanıcı arayüzünü oluşturur.
-- **wwwroot & docs/images:** Statik dosyalar, profil görselleri ve dokümantasyon ekran görüntülerini barındırır.
+- **IdentityEmail/docs/images & wwwroot:** Dokümantasyon ekran görüntüleri, profil görselleri ve statik dosyaları barındırır.
 
 ---
 
