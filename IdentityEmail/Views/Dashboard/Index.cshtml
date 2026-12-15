@@ -1,0 +1,364 @@
+﻿@using System.Text.Json
+@model IdentityEmail.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Gösterge Paneli";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var dayOptions = new[] { 7, 14, 30, 60 };
+    var trafficJson = JsonSerializer.Serialize(Model?.ActiveTrafficDays ?? new List<IdentityEmail.Models.DailyTrafficPoint>());
+    var categoryJson = JsonSerializer.Serialize(Model?.CategoryDistribution ?? new List<IdentityEmail.Models.CategoryChartItem>());
+
+    var inboxUrl = Url.Action("Inbox", "Message") ?? "/Message/Inbox";
+    var sentUrl = Url.Action("SendBox", "Message") ?? "/Message/SendBox";
+    var draftUrl = Url.Action("IsDraft", "Message") ?? "/Message/IsDraft";
+    var starredUrl = Url.Action("MarkedMessage", "Message") ?? "/Message/MarkedMessage";
+    var deletedUrl = Url.Action("DeletedMessage", "Message") ?? "/Message/DeletedMessage";
+}
+
+<div class="flex flex-col gap-gutter-lg">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Gösterge Paneli</h1>
+            <p class="font-body text-body-md text-on-surface-variant">Kurumsal mesajlaşma aktivitenizin genel özeti</p>
+        </div>
+
+        <a asp-controller="Message"
+           asp-action="CreateMessage"
+           class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover shadow-sm transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+            <span class="font-label text-label-lg">Yeni Mesaj</span>
+        </a>
+    </div>
+
+    <!-- 6 Stat Cards -->
+    <section aria-label="İstatistik Kartları" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
+        <a asp-controller="Message" asp-action="Inbox" class="bg-surface border border-outline-variant rounded p-gutter-md shadow-sm hover:bg-surface-container-low transition-colors duration-state-change flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-body text-body-sm text-on-surface-variant">Gelen</span>
+                <span class="font-display text-display-lg text-on-surface tabular-nums">@(Model?.InboxCount ?? 0)</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-primary-container text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">inbox</span>
+            </div>
+        </a>
+
+        <a asp-controller="Message" asp-action="SendBox" class="bg-surface border border-outline-variant rounded p-gutter-md shadow-sm hover:bg-surface-container-low transition-colors duration-state-change flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-body text-body-sm text-on-surface-variant">Gönderilen</span>
+                <span class="font-display text-display-lg text-on-surface tabular-nums">@(Model?.SentCount ?? 0)</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-success-container text-success flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">send</span>
+            </div>
+        </a>
+
+        <a asp-controller="Message" asp-action="Inbox" class="bg-surface border border-outline-variant rounded p-gutter-md shadow-sm hover:bg-surface-container-low transition-colors duration-state-change flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-body text-body-sm text-on-surface-variant">Okunmamış</span>
+                <span class="font-display text-display-lg text-primary tabular-nums">@(Model?.UnreadCount ?? 0)</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-info-container text-info flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">mark_email_unread</span>
+            </div>
+        </a>
+
+        <a asp-controller="Message" asp-action="MarkedMessage" class="bg-surface border border-outline-variant rounded p-gutter-md shadow-sm hover:bg-surface-container-low transition-colors duration-state-change flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-body text-body-sm text-on-surface-variant">Yıldızlı</span>
+                <span class="font-display text-display-lg text-on-surface tabular-nums">@(Model?.StarredCount ?? 0)</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-warning-container text-warning flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">star</span>
+            </div>
+        </a>
+
+        <a asp-controller="Message" asp-action="IsDraft" class="bg-surface border border-outline-variant rounded p-gutter-md shadow-sm hover:bg-surface-container-low transition-colors duration-state-change flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-body text-body-sm text-on-surface-variant">Taslak</span>
+                <span class="font-display text-display-lg text-on-surface tabular-nums">@(Model?.DraftCount ?? 0)</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-surface-container text-on-surface-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">drafts</span>
+            </div>
+        </a>
+
+        <a asp-controller="Message" asp-action="DeletedMessage" class="bg-surface border border-outline-variant rounded p-gutter-md shadow-sm hover:bg-surface-container-low transition-colors duration-state-change flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-body text-body-sm text-on-surface-variant">Silinen</span>
+                <span class="font-display text-display-lg text-on-surface tabular-nums">@(Model?.DeletedCount ?? 0)</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-error-container text-error flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">delete</span>
+            </div>
+        </a>
+    </section>
+
+    <!-- Message Traffic Chart (7 / 14 / 30 / 60 Days - Only Active Days) -->
+    <section class="bg-surface border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+                <h2 class="font-title text-title-lg text-on-surface">Mesaj Trafiği (Son @(Model?.SelectedDays ?? 7) Gün)</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Yalnızca mesaj hareketi olan günlerin gelen ve gönderilen dağılımı</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+                <div class="inline-flex rounded border border-outline-variant bg-surface-container-low p-0.5" role="group" aria-label="Gün aralığı seçimi">
+                    @foreach (var d in dayOptions)
+                    {
+                        var isActive = (Model?.SelectedDays ?? 7) == d;
+                        <a asp-controller="Dashboard"
+                           asp-action="Index"
+                           asp-route-days="@d"
+                           class="px-3 py-1 rounded font-label text-label-md transition-colors duration-state-change @(isActive ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:text-on-surface")">
+                            @d Gün
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (Model?.ActiveTrafficDays != null && Model.ActiveTrafficDays.Any())
+        {
+            <div class="w-full h-72">
+                <canvas id="trafficChart"></canvas>
+            </div>
+        }
+        else
+        {
+            <div class="py-10 text-center flex flex-col items-center gap-1 text-on-surface-variant">
+                <span class="material-symbols-outlined text-[32px] text-outline" aria-hidden="true">show_chart</span>
+                <span class="font-label text-label-md text-on-surface">Seçili son @(Model?.SelectedDays ?? 7) günde mesaj hareketi bulunmuyor</span>
+                <span class="font-body text-body-sm">Farklı bir gün aralığı seçebilir veya yeni mesaj gönderebilirsiniz.</span>
+            </div>
+        }
+    </section>
+
+    <!-- Bottom Row: Category Doughnut Chart + Box & Read Status Charts -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+        <!-- Category Doughnut Chart -->
+        <div class="bg-surface border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div>
+                <h2 class="font-title text-title-lg text-on-surface">Etiket / Kategori Dağılımı</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Dilime tıklayarak ilgili etiketteki gelen kutusu mesajlarına gidin</p>
+            </div>
+
+            @if (Model?.CategoryDistribution != null && Model.CategoryDistribution.Any())
+            {
+                <div class="w-full h-72 flex items-center justify-center">
+                    <canvas id="categoryDoughnutChart"></canvas>
+                </div>
+            }
+            else
+            {
+                <div class="py-10 text-center flex flex-col items-center gap-1 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[32px] text-outline" aria-hidden="true">donut_large</span>
+                    <span class="font-label text-label-md text-on-surface">Henüz kategori dağılımı oluşacak mesaj yok</span>
+                </div>
+            }
+        </div>
+
+        <!-- Box Distribution + Read/Unread Side-by-Side -->
+        <div class="bg-surface border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div>
+                <h2 class="font-title text-title-lg text-on-surface">Kutu ve Okunma Dağılımı</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Çubuk veya dilimlere tıklayarak ilgili ekrana geçebilirsiniz</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md flex-1 items-center">
+                <div class="flex flex-col gap-2">
+                    <span class="font-label text-label-md text-on-surface-variant text-center">Kutu Dağılımı</span>
+                    <div class="w-full h-56">
+                        <canvas id="boxDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <span class="font-label text-label-md text-on-surface-variant text-center">Okunma Durumu (Gelen)</span>
+                    <div class="w-full h-56">
+                        <canvas id="readStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            if (typeof Chart === 'undefined') return;
+
+            Chart.defaults.font.family = '"Inter", sans-serif';
+            Chart.defaults.color = '#5C636A';
+
+            var trafficData = @Html.Raw(trafficJson);
+            var categoryData = @Html.Raw(categoryJson);
+
+            var urls = {
+                inbox: @Json.Serialize(inboxUrl),
+                sent: @Json.Serialize(sentUrl),
+                draft: @Json.Serialize(draftUrl),
+                starred: @Json.Serialize(starredUrl),
+                deleted: @Json.Serialize(deletedUrl)
+            };
+
+            // 1. Mesaj Trafiği (Sadece mesaj olan günler)
+            var trafficCanvas = document.getElementById('trafficChart');
+            if (trafficCanvas && Array.isArray(trafficData) && trafficData.length > 0) {
+                new Chart(trafficCanvas, {
+                    type: 'line',
+                    data: {
+                        labels: trafficData.map(function (x) { return x.Label; }),
+                        datasets: [
+                            {
+                                label: 'Gelen',
+                                data: trafficData.map(function (x) { return x.IncomingCount; }),
+                                borderColor: '#2F6F6A',
+                                backgroundColor: 'rgba(47, 111, 106, 0.14)',
+                                borderWidth: 3,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.25,
+                                fill: false
+                            },
+                            {
+                                label: 'Gönderilen',
+                                data: trafficData.map(function (x) { return x.OutgoingCount; }),
+                                borderColor: '#5B8C5A',
+                                backgroundColor: 'rgba(91, 140, 90, 0.14)',
+                                borderWidth: 3,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.25,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top' }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0 },
+                                grid: { color: '#DDD3BA' }
+                            },
+                            x: {
+                                grid: { display: false }
+                            }
+                        },
+                        onClick: function (_evt, elements) {
+                            if (!elements || elements.length === 0) return;
+                            var dsIndex = elements[0].datasetIndex;
+                            window.location.href = dsIndex === 1 ? urls.sent : urls.inbox;
+                        }
+                    }
+                });
+            }
+
+            // 2. Etiket / Kategori Daire (Doughnut) Grafiği
+            var catCanvas = document.getElementById('categoryDoughnutChart');
+            if (catCanvas && Array.isArray(categoryData) && categoryData.length > 0) {
+                new Chart(catCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: categoryData.map(function (x) { return x.CategoryName; }),
+                        datasets: [{
+                            data: categoryData.map(function (x) { return x.Count; }),
+                            backgroundColor: categoryData.map(function (x) { return x.ColorHex; }),
+                            borderColor: '#FAF6E9',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '58%',
+                        plugins: {
+                            legend: { position: 'right' }
+                        },
+                        onClick: function (_evt, elements) {
+                            if (!elements || elements.length === 0) return;
+                            var idx = elements[0].index;
+                            var item = categoryData[idx];
+                            if (item && item.CategoryId) {
+                                window.location.href = urls.inbox + '?categoryId=' + encodeURIComponent(item.CategoryId);
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. Kutu Dağılımı
+            var boxCanvas = document.getElementById('boxDistributionChart');
+            if (boxCanvas) {
+                var boxTargets = [urls.inbox, urls.sent, urls.draft, urls.starred, urls.deleted];
+                new Chart(boxCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Gelen', 'Gönderilen', 'Taslak', 'Yıldızlı', 'Silinen'],
+                        datasets: [{
+                            label: 'İleti Sayısı',
+                            data: [
+                                @(Model?.InboxCount ?? 0),
+                                @(Model?.SentCount ?? 0),
+                                @(Model?.DraftCount ?? 0),
+                                @(Model?.StarredCount ?? 0),
+                                @(Model?.DeletedCount ?? 0)
+                            ],
+                            backgroundColor: ['#2F6F6A', '#5B8C5A', '#8F6522', '#B8863B', '#A3453D'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#DDD3BA' } },
+                            x: { grid: { display: false } }
+                        },
+                        onClick: function (_evt, elements) {
+                            if (!elements || elements.length === 0) return;
+                            var target = boxTargets[elements[0].index];
+                            if (target) window.location.href = target;
+                        }
+                    }
+                });
+            }
+
+            // 4. Okunma Durumu (Gelen Kutusu)
+            var readCanvas = document.getElementById('readStatusChart');
+            if (readCanvas) {
+                new Chart(readCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Okunmuş', 'Okunmamış'],
+                        datasets: [{
+                            data: [@(Model?.ReadInboxCount ?? 0), @(Model?.UnreadInboxCount ?? 0)],
+                            backgroundColor: ['#3F6E42', '#2F6F6A'],
+                            borderColor: '#FAF6E9',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '60%',
+                        plugins: { legend: { position: 'bottom' } },
+                        onClick: function () {
+                            window.location.href = urls.inbox;
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+}

@@ -5,6 +5,8 @@
     var initial = !string.IsNullOrWhiteSpace(User.Identity?.Name)
         ? User.Identity!.Name!.Substring(0, 1).ToUpper(tr)
         : "K";
+    var currentSearchQuery = (ViewBag.SearchQuery as string)
+        ?? Context.Request.Query["q"].ToString();
 }
 
 <header class="h-16 bg-surface border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md shrink-0">
@@ -13,10 +15,20 @@
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
         </button>
 
-        <div class="relative flex-1">
+        <form id="global-search-form"
+              asp-controller="Message"
+              asp-action="Search"
+              method="get"
+              class="relative flex-1">
             <span class="material-symbols-outlined text-[20px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
-            <input id="inbox-search" type="search" placeholder="Mesajlarda, kişilerde veya konularda ara..." aria-label="Mesajlarda ara" class="w-full rounded border border-outline-variant bg-surface-container-low pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
-        </div>
+            <input id="global-search"
+                   name="q"
+                   type="search"
+                   value="@currentSearchQuery"
+                   placeholder="Mesajlarda, kişilerde veya konularda ara..."
+                   aria-label="Mesajlarda ara"
+                   class="w-full rounded border border-outline-variant bg-surface-container-low pl-10 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+        </form>
     </div>
 
     <!-- Profile Dropdown -->
@@ -30,7 +42,11 @@
         </button>
 
         <div id="profile-menu-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-surface border border-outline-variant rounded shadow-lg py-1 z-20" role="menu">
-            <a asp-controller="Profile" asp-action="Index" role="menuitem" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-on-surface hover:bg-surface-container-low">
+            <a asp-controller="Dashboard" asp-action="Index" role="menuitem" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-on-surface hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">dashboard</span>
+                <span class="font-body text-body-md">Gösterge Paneli</span>
+            </a>
+            <a asp-controller="Profile" asp-action="ProfileSettings" role="menuitem" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm text-on-surface hover:bg-surface-container-low">
                 <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">person</span>
                 <span class="font-body text-body-md">Profil</span>
             </a>

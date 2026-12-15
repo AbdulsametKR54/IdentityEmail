@@ -1,0 +1,147 @@
+﻿@using System.Globalization
+@using IdentityEmail.Entities
+@model List<Message>
+
+@{
+    var queryText = ViewBag.SearchQuery as string ?? string.Empty;
+    var currentUserEmail = User.Identity?.Name ?? string.Empty;
+    ViewData["Title"] = string.IsNullOrWhiteSpace(queryText) ? "Arama" : $"Arama: {queryText}";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    var totalCount = Model?.Count ?? 0;
+}
+
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+
+    public string PersonName(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return "Bilinmeyen";
+        var local = email.Split('@')[0].Replace('.', ' ').Replace('_', ' ').Replace('-', ' ');
+        return Tr.TextInfo.ToTitleCase(local.ToLower(Tr));
+    }
+
+    public string FormatDate(DateTime date)
+    {
+        var today = DateTime.Today;
+        if (date.Date == today) return date.ToString("HH:mm", Tr);
+        if (date.Date == today.AddDays(-1)) return "Dün";
+        if (date.Year == today.Year) return date.ToString("d MMM", Tr);
+        return date.ToString("d MMM yyyy", Tr);
+    }
+
+    public string Preview(string? text, int max = 160)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return "";
+        var clean = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", " ").Trim();
+        return clean.Length <= max ? clean : clean.Substring(0, max).TrimEnd() + "…";
+    }
+
+    public string LabelDotClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
+    {
+        "iş ve kariyer" or "iş" => "bg-label-work",
+        "kişisel" => "bg-label-personal",
+        "önemli" => "bg-label-important",
+        "eğitim" => "bg-label-training",
+        "finans" or "destek" => "bg-label-finance",
+        "fatura" => "bg-label-training",
+        "sosyal ve etkinlik" => "bg-label-personal",
+        "bildirimler" or "duyurular" => "bg-label-important",
+        "teknoloji" => "bg-label-work",
+        _ => "bg-label-other"
+    };
+}
+
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex flex-wrap items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">
+            @(string.IsNullOrWhiteSpace(queryText) ? "Arama Sonuçları" : $"“{queryText}” için Sonuçlar")
+        </h1>
+        <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md tabular-nums">
+            @totalCount Sonuç
+        </span>
+    </div>
+
+    <a asp-controller="Message"
+       asp-action="Inbox"
+       class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        <span class="font-label text-label-lg">Gelen Kutusuna Dön</span>
+    </a>
+</div>
+
+<!-- Results Card -->
+<section class="bg-surface border border-outline-variant rounded shadow-sm overflow-hidden">
+    @if (string.IsNullOrWhiteSpace(queryText))
+    {
+        <div class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">search</span>
+            <span class="font-label text-label-lg text-on-surface">Aramak istediğiniz kelimeyi yazın</span>
+            <span class="font-body text-body-sm">Üst arama kutusundan konu, içerik, kişi veya etiket adına göre tüm mesajlarınızda arama yapabilirsiniz.</span>
+        </div>
+    }
+    else if (Model != null && Model.Any())
+    {
+        <ul id="search-results-list" class="divide-y divide-outline-variant">
+            @foreach (var mail in Model)
+            {
+                var isDraft = mail.IsDraft;
+                var isSentByMe = string.Equals(mail.SenderEmail, currentUserEmail, StringComparison.OrdinalIgnoreCase);
+                var boxLabel = isDraft ? "Taslak" : (isSentByMe ? "Gönderilen" : "Gelen");
+                var boxBadgeClass = isDraft
+                ? "bg-warning-container text-on-warning-container"
+                : (isSentByMe ? "bg-surface-container text-on-surface-variant" : "bg-primary-container text-on-primary-container");
+                var counterparty = isSentByMe ? $"Alıcı: {PersonName(mail.ReceiverEmail)}" : PersonName(mail.SenderEmail);
+                var categoryName = mail.Category?.CategoryName;
+                var targetAction = isDraft ? "CreateMessage" : "MessageDetail";
+
+                <li class="hover:bg-surface-container-low transition-colors duration-state-change">
+                    <a asp-controller="Message"
+                       asp-action="@targetAction"
+                       asp-route-id="@(isDraft ? null : mail.MessageId)"
+                       asp-route-draftId="@(isDraft ? mail.MessageId : null)"
+                       class="grid grid-cols-[auto_190px_1fr_auto_auto] items-center gap-gutter-md px-gutter-md py-3.5">
+                        <span class="px-2 py-0.5 rounded font-label text-label-sm shrink-0 @boxBadgeClass">
+                            @boxLabel
+                        </span>
+
+                        <span class="font-label text-label-md text-on-surface truncate">
+                            @counterparty
+                        </span>
+
+                        <div class="flex items-center gap-gutter-sm min-w-0">
+                            <span class="font-label text-label-lg text-on-surface shrink-0">@mail.Subject</span>
+                            <span class="font-body text-body-md text-on-surface-variant truncate">— @Preview(mail.MessageDetail)</span>
+                        </div>
+
+                        @if (!string.IsNullOrWhiteSpace(categoryName))
+                        {
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant shrink-0">
+                                <span class="w-2 h-2 rounded-full @LabelDotClass(categoryName)" aria-hidden="true"></span>
+                                <span class="font-label text-label-sm text-on-surface-variant">@categoryName</span>
+                            </span>
+                        }
+                        else
+                        {
+                            <span></span>
+                        }
+
+                        <time datetime="@mail.SendDate.ToString("s")" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)" class="font-body text-body-sm text-on-surface-variant tabular-nums text-right w-16">
+                            @FormatDate(mail.SendDate)
+                        </time>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
+            <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">search_off</span>
+            <span class="font-label text-label-lg text-on-surface">“@queryText” ile eşleşen mesaj bulunamadı</span>
+            <span class="font-body text-body-sm">Farklı bir anahtar kelime deneyebilirsiniz.</span>
+        </div>
+    }
+</section>

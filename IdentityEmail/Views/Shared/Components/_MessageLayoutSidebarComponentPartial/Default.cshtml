@@ -55,30 +55,39 @@
         <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-1">
             <span class="font-label text-label-md text-outline px-gutter-sm uppercase tracking-wider">Etiketler</span>
             <nav aria-label="Etiketler" class="flex flex-col gap-0.5">
-                <a asp-controller="Message" asp-action="Inbox" asp-route-category="İş" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-work" aria-hidden="true"></span>
-                    <span class="font-body text-body-md">İş</span>
-                </a>
-                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Kişisel" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-personal" aria-hidden="true"></span>
-                    <span class="font-body text-body-md">Kişisel</span>
-                </a>
-                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Önemli" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-important" aria-hidden="true"></span>
-                    <span class="font-body text-body-md">Önemli</span>
-                </a>
-                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Eğitim" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-training" aria-hidden="true"></span>
-                    <span class="font-body text-body-md">Eğitim</span>
-                </a>
-                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Finans" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-finance" aria-hidden="true"></span>
-                    <span class="font-body text-body-md">Finans</span>
-                </a>
-                <a asp-controller="Message" asp-action="Inbox" asp-route-category="Diğer" class="sidebar-nav-item flex items-center gap-gutter-sm px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
-                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-label-other" aria-hidden="true"></span>
-                    <span class="font-body text-body-md">Diğer</span>
-                </a>
+                @{
+                    var categories = ViewBag.Categories as System.Collections.IEnumerable;
+                    var dotColors = new[]
+                    {
+                                "bg-label-work",
+                                "bg-label-personal",
+                                "bg-label-important",
+                                "bg-label-training",
+                                "bg-label-finance",
+                                "bg-label-other"
+                                };
+                    var idx = 0;
+                }
+
+                @if (categories != null)
+                {
+                    foreach (dynamic item in categories)
+                    {
+                        var dotClass = dotColors[idx % dotColors.Length];
+                        idx++;
+
+                        <a asp-controller="Message"
+                           asp-action="Inbox"
+                           asp-route-categoryId="@item.Category.CategoryId"
+                           class="sidebar-nav-item flex items-center justify-between px-gutter-sm py-1 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+                            <span class="flex items-center gap-gutter-sm min-w-0">
+                                <span class="inline-block w-2.5 h-2.5 rounded-full shrink-0 @dotClass" aria-hidden="true"></span>
+                                <span class="font-body text-body-md truncate">@item.Category.CategoryName</span>
+                            </span>
+                            <span class="font-label text-label-sm text-outline tabular-nums ml-2">@item.Count</span>
+                        </a>
+                    }
+                }
             </nav>
         </div>
     </div>
@@ -94,7 +103,7 @@
     (function () {
         var items = document.querySelectorAll('#appSidebar .sidebar-nav-item');
         var currentPath = window.location.pathname.toLowerCase();
-        var currentCategory = new URLSearchParams(window.location.search).get('category');
+        var currentCategoryId = new URLSearchParams(window.location.search).get('categoryId');
 
         function setActive(target) {
             items.forEach(function (el) {
@@ -111,11 +120,11 @@
 
         items.forEach(function (item) {
             var href = (item.getAttribute('href') || '').toLowerCase();
-            if (currentCategory) {
-                if (href.indexOf('category=' + currentCategory.toLowerCase()) !== -1) {
+            if (currentCategoryId) {
+                if (href.indexOf('categoryid=' + currentCategoryId.toLowerCase()) !== -1) {
                     setActive(item);
                 }
-            } else if (href && currentPath.indexOf(href) !== -1 && href.indexOf('category=') === -1) {
+            } else if (href && currentPath.indexOf(href) !== -1 && href.indexOf('categoryid=') === -1) {
                 setActive(item);
             }
 

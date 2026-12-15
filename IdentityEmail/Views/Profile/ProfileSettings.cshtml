@@ -1,0 +1,227 @@
+﻿@model IdentityEmail.Models.ProfileSettingsViewModel
+@{
+    ViewData["Title"] = "Profil ve Hesap Ayarları";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var fullName = $"{Model.FirstName} {Model.LastName}".Trim();
+    if (string.IsNullOrWhiteSpace(fullName))
+    {
+        fullName = Model.UserName ?? User.Identity?.Name ?? "Kullanıcı";
+    }
+
+    var firstInitial = !string.IsNullOrWhiteSpace(Model.FirstName)
+        ? Model.FirstName.Trim().Substring(0, 1).ToUpperInvariant()
+        : (!string.IsNullOrWhiteSpace(fullName) ? fullName.Substring(0, 1).ToUpperInvariant() : "K");
+
+    var lastInitial = !string.IsNullOrWhiteSpace(Model.LastName)
+        ? Model.LastName.Trim().Substring(0, 1).ToUpperInvariant()
+        : string.Empty;
+
+    var initials = $"{firstInitial}{lastInitial}";
+    var hasCustomPhoto = !string.IsNullOrWhiteSpace(Model.CurrentImageUrl);
+}
+
+<div class="flex flex-col gap-gutter-lg max-w-4xl w-full">
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">Profil ve Hesap Ayarları</h1>
+        <a asp-controller="Message"
+           asp-action="Inbox"
+           class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span class="font-label text-label-lg">Gelen Kutusuna Dön</span>
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All"
+             role="alert"
+             class="px-gutter-md py-3 rounded bg-error-container text-on-error-container border border-error/20 font-body text-body-md">
+        </div>
+    }
+
+    @if (TempData["ProfileSuccess"] != null)
+    {
+        <div role="status"
+             class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded bg-success-container text-on-success-container border border-success/20 font-body text-body-md">
+            <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">check_circle</span>
+            <span>@TempData["ProfileSuccess"]</span>
+        </div>
+    }
+
+    @if (TempData["PasswordSuccess"] != null)
+    {
+        <div role="status"
+             class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded bg-success-container text-on-success-container border border-success/20 font-body text-body-md">
+            <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">check_circle</span>
+            <span>@TempData["PasswordSuccess"]</span>
+        </div>
+    }
+
+    <!-- Photo & User Info Card -->
+    <section class="bg-surface border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-lg">
+        <form asp-controller="Profile"
+              asp-action="UpdateProfile"
+              method="post"
+              enctype="multipart/form-data"
+              class="flex flex-col gap-gutter-lg">
+            @Html.AntiForgeryToken()
+
+            <div class="flex flex-wrap items-center gap-gutter-lg pb-gutter-md border-b border-outline-variant">
+                <div id="profile-avatar-wrapper"
+                     class="w-20 h-20 rounded-full overflow-hidden border border-outline-variant bg-primary text-on-primary flex items-center justify-center shrink-0">
+                    @if (hasCustomPhoto)
+                    {
+                        <img id="profile-avatar-preview"
+                             src="@Model.CurrentImageUrl"
+                             alt="@fullName"
+                             class="w-full h-full object-cover">
+                    }
+                    else
+                    {
+                        <span id="profile-avatar-initials"
+                              class="font-headline text-headline-md select-none">@initials</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <h2 class="font-title text-title-lg text-on-surface">@fullName</h2>
+                    <p class="font-body text-body-md text-on-surface-variant">@Model.Email</p>
+                    <label for="profile-image-input"
+                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface text-on-surface hover:bg-surface-container-low cursor-pointer w-fit mt-1 transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+                        <span class="font-label text-label-md">Fotoğraf Yükle</span>
+                        <input id="profile-image-input"
+                               asp-for="ProfileImage"
+                               type="file"
+                               accept="image/*"
+                               class="sr-only">
+                    </label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="FirstName" class="font-label text-label-md text-on-surface">Ad</label>
+                    <input asp-for="FirstName"
+                           type="text"
+                           class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                    <span asp-validation-for="FirstName" class="font-body text-body-sm text-error"></span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="LastName" class="font-label text-label-md text-on-surface">Soyad</label>
+                    <input asp-for="LastName"
+                           type="text"
+                           class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                    <span asp-validation-for="LastName" class="font-body text-body-sm text-error"></span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="UserName" class="font-label text-label-md text-on-surface">Kullanıcı Adı</label>
+                    <input asp-for="UserName"
+                           type="text"
+                           disabled
+                           class="w-full rounded border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="Email" class="font-label text-label-md text-on-surface">Kurumsal E-posta</label>
+                    <input asp-for="Email"
+                           type="email"
+                           disabled
+                           class="w-full rounded border border-outline-variant bg-surface-container-low px-gutter-md py-gutter-sm font-body text-body-md text-on-surface-variant">
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-gutter-sm">
+                <button type="submit"
+                        class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover shadow-sm transition-colors duration-state-change cursor-pointer">
+                    <span class="font-label text-label-lg">Bilgileri Güncelle</span>
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Change Password Section -->
+    <section id="sifre-degistir" class="bg-surface border border-outline-variant rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg text-on-surface">Şifre Değiştir</h2>
+        <form asp-controller="Profile"
+              asp-action="ChangePassword"
+              method="post"
+              class="flex flex-col gap-gutter-md">
+            @Html.AntiForgeryToken()
+
+            <div class="flex flex-col gap-gutter-xs">
+                <label asp-for="CurrentPassword" class="font-label text-label-md text-on-surface">Mevcut Şifre</label>
+                <input asp-for="CurrentPassword"
+                       type="password"
+                       placeholder="Mevcut şifreniz"
+                       class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                <span asp-validation-for="CurrentPassword" class="font-body text-body-sm text-error"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="NewPassword" class="font-label text-label-md text-on-surface">Yeni Şifre</label>
+                    <input asp-for="NewPassword"
+                           type="password"
+                           placeholder="Yeni şifre"
+                           class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                    <span asp-validation-for="NewPassword" class="font-body text-body-sm text-error"></span>
+                </div>
+
+                <div class="flex flex-col gap-gutter-xs">
+                    <label asp-for="ConfirmPassword" class="font-label text-label-md text-on-surface">Yeni Şifre Tekrar</label>
+                    <input asp-for="ConfirmPassword"
+                           type="password"
+                           placeholder="Yeni şifre tekrar"
+                           class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                    <span asp-validation-for="ConfirmPassword" class="font-body text-body-sm text-error"></span>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-gutter-sm">
+                <button type="submit"
+                        class="px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low shadow-sm transition-colors duration-state-change cursor-pointer">
+                    <span class="font-label text-label-lg">Şifreyi Değiştir</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var input = document.getElementById('profile-image-input');
+            var wrapper = document.getElementById('profile-avatar-wrapper');
+            var altText = @Json.Serialize(fullName);
+
+            if (input && wrapper) {
+                input.addEventListener('change', function () {
+                    var file = input.files && input.files[0];
+                    if (!file) return;
+
+                    var reader = new FileReader();
+                    reader.onload = function (e) {
+                        if (!e.target || !e.target.result) return;
+                        var img = document.getElementById('profile-avatar-preview');
+                        if (!img) {
+                            img = document.createElement('img');
+                            img.id = 'profile-avatar-preview';
+                            img.className = 'w-full h-full object-cover';
+                            wrapper.innerHTML = '';
+                            wrapper.appendChild(img);
+                        }
+                        img.alt = altText;
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        })();
+    </script>
+}

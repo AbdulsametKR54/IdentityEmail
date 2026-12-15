@@ -67,10 +67,22 @@
             <span asp-validation-for="ReceiverEmail" class="font-body text-body-sm text-error"></span>
         </div>
 
-        <div class="flex flex-col gap-gutter-xs">
-            <label asp-for="Subject" class="font-label text-label-md text-on-surface">Konu</label>
-            <input asp-for="Subject" id="compose-subject" type="text" required maxlength="200" placeholder="Mesaj konusunu yazın" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
-            <span asp-validation-for="Subject" class="font-body text-body-sm text-error"></span>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+            <div class="md:col-span-2 flex flex-col gap-gutter-xs">
+                <label asp-for="Subject" class="font-label text-label-md text-on-surface">Konu</label>
+                <input asp-for="Subject" id="compose-subject" type="text" required maxlength="200" placeholder="Mesaj konusunu yazın" class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                <span asp-validation-for="Subject" class="font-body text-body-sm text-error"></span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+                <label asp-for="CategoryId" class="font-label text-label-md text-on-surface">Etiket</label>
+                <select asp-for="CategoryId"
+                        id="compose-category"
+                        asp-items="@(ViewBag.Categories as SelectList)"
+                        class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                </select>
+                <span asp-validation-for="CategoryId" class="font-body text-body-sm text-error"></span>
+            </div>
         </div>
 
         <div class="flex flex-col gap-gutter-xs">
@@ -167,7 +179,7 @@
 
             if (discardBtn && form) {
                 discardBtn.addEventListener('click', function (e) {
-                    var fields = form.querySelectorAll('input[type="email"], input[type="text"], textarea');
+                    var fields = form.querySelectorAll('input[type="email"], input[type="text"], textarea, select');
                     var isDirty = Array.prototype.some.call(fields, function (el) {
                         return el.value && el.value.trim() !== '';
                     });

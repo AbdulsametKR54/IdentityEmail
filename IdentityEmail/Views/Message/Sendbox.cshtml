@@ -3,18 +3,23 @@
 @model List<Message>
 
 @{
-    ViewData["Title"] = "Gönderilenler";
+    var activeCategoryName = ViewBag.ActiveCategoryName as string;
+    var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+    var categories = ViewBag.FilterCategories as List<Category> ?? new List<Category>();
+
+    ViewData["Title"] = !string.IsNullOrWhiteSpace(activeCategoryName)
+        ? $"Gönderilenler · {activeCategoryName}"
+        : "Gönderilenler";
     Layout = "~/Views/MessageLayout/Index.cshtml";
 
     var tr = new CultureInfo("tr-TR");
     var totalCount = Model?.Count ?? 0;
-    var unreadCount = Model?.Count(x => !x.IsRead) ?? 0;
 }
 
 @functions {
     private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
 
-    // "ayse.demir@ornek.com" -> "Ayse Demir"
     public string PersonName(string? email)
     {
         if (string.IsNullOrWhiteSpace(email)) return "Bilinmeyen";
@@ -22,7 +27,6 @@
         return Tr.TextInfo.ToTitleCase(local.ToLower(Tr));
     }
 
-    // Bugün -> 15:10, dün -> Dün, aynı yıl -> 4 Ara, eski -> 4 Ara 2025
     public string FormatDate(DateTime date)
     {
         var today = DateTime.Today;
@@ -41,30 +45,87 @@
 
     public string LabelDotClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
     {
-        "iş" => "bg-label-work",
+        "iş ve kariyer" or "iş" => "bg-label-work",
         "kişisel" => "bg-label-personal",
         "önemli" => "bg-label-important",
         "eğitim" => "bg-label-training",
-        "finans" => "bg-label-finance",
-        "destek" => "bg-label-finance",
+        "finans" or "destek" => "bg-label-finance",
         "fatura" => "bg-label-training",
+        "sosyal ve etkinlik" => "bg-label-personal",
+        "bildirimler" or "duyurular" => "bg-label-important",
+        "teknoloji" => "bg-label-work",
         _ => "bg-label-other"
     };
 }
 
 <!-- Page Header & Filter -->
 <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-    <div class="flex items-center gap-gutter-md">
-        <h1 class="font-headline text-headline-lg text-on-surface">Gönderilenler</h1>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">
+            @(string.IsNullOrWhiteSpace(activeCategoryName) ? "Gönderilenler" : $"Gönderilenler · {activeCategoryName}")
+        </h1>
         <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md tabular-nums">
             <span id="sentTotalCount">@totalCount</span> İleti
         </span>
+
+        @if (selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm))
+        {
+            <a asp-controller="Message"
+               asp-action="SendBox"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md hover:opacity-85 transition-opacity">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+                <span>Filtreyi Temizle</span>
+            </a>
+        }
     </div>
 
-    <div class="relative w-72">
-        <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">filter_list</span>
-        <input id="sent-search" type="search" placeholder="Gönderilenlerde filtrele..." aria-label="Gönderilenlerde filtrele" class="w-full rounded border border-outline-variant bg-surface pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
-    </div>
+    <form id="sent-filter-form"
+          asp-controller="Message"
+          asp-action="SendBox"
+          method="get"
+          class="flex flex-wrap items-center gap-gutter-sm">
+        <!-- Etiket Dropdown -->
+        <div class="relative min-w-48">
+            <select id="sent-category-filter"
+                    name="categoryId"
+                    aria-label="Etikete göre filtrele"
+                    class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                <option value="">Tüm Etiketler</option>
+                @foreach (var cat in categories)
+                {
+                    if (selectedCategoryId.HasValue && selectedCategoryId.Value == cat.CategoryId)
+                    {
+                        <option value="@cat.CategoryId" selected="selected">@cat.CategoryName</option>
+                    }
+                    else
+                    {
+                        <option value="@cat.CategoryId">@cat.CategoryName</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <!-- Metin Arama Kutusu -->
+        <div class="relative w-64">
+            <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input id="sent-search"
+                   name="search"
+                   type="text"
+                   value="@searchTerm"
+                   autocomplete="off"
+                   placeholder="Gönderilenlerde ara..."
+                   aria-label="Gönderilenlerde ara"
+                   class="w-full rounded border border-outline-variant bg-surface pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+        </div>
+
+        <!-- Yeşil Ara Butonu -->
+        <button id="sent-search-btn"
+                type="submit"
+                class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-success text-on-success hover:opacity-90 transition-colors duration-state-change shadow-sm cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+            <span class="font-label text-label-lg">Ara</span>
+        </button>
+    </form>
 </div>
 
 <!-- Sent Message List Card -->
@@ -103,15 +164,6 @@
                 </li>
             }
         </ul>
-
-        <!-- Empty State (shown when search yields no results) -->
-        <div id="sent-empty" class="hidden py-12 px-gutter-lg flex flex-col items-center justify-center text-center gap-gutter-sm">
-            <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-outline">
-                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">send</span>
-            </div>
-            <h2 class="font-title text-title-md text-on-surface">Eşleşen gönderilmiş mesaj bulunamadı</h2>
-            <p class="font-body text-body-md text-on-surface-variant max-w-md">Arama kriterlerinizi değiştirin veya yeni bir kurumsal ileti oluşturun.</p>
-        </div>
     }
     else
     {
@@ -119,45 +171,12 @@
             <div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center text-outline">
                 <span class="material-symbols-outlined text-[24px]" aria-hidden="true">send</span>
             </div>
-            <h2 class="font-title text-title-md text-on-surface">Henüz gönderilmiş bir mesajınız yok</h2>
-            <p class="font-body text-body-md text-on-surface-variant max-w-md">Yeni mesaj oluşturarak ilk kurumsal iletinizi gönderebilirsiniz.</p>
+            <h2 class="font-title text-title-md text-on-surface">
+                @(selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm) ? "Filtrelere uygun gönderilmiş mesaj bulunamadı" : "Henüz gönderilmiş bir mesajınız yok")
+            </h2>
+            <p class="font-body text-body-md text-on-surface-variant max-w-md">
+                @(selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm) ? "Etiket seçimini veya arama kelimesini değiştirip tekrar 'Ara' butonuna basabilirsiniz." : "Yeni mesaj oluşturarak ilk kurumsal iletinizi gönderebilirsiniz.")
+            </p>
         </div>
     }
 </section>
-
-@section Scripts {
-    <script>
-        (function () {
-                    var searchInput = document.getElementById('sent-search');
-                    var emptyState = document.getElementById('sent-empty');
-                    if (searchInput && emptyState) {
-                        searchInput.addEventListener('input', function () {
-                            var q = searchInput.value.toLowerCase().trim();
-                            var visible = 0;
-                            document.querySelectorAll('.sent-row').forEach(function (row) {
-                                var match = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
-                                row.classList.toggle('hidden', !match);
-                                if (match) visible++;
-                            });
-                            emptyState.classList.toggle('hidden', visible > 0);
-                        });
-                    }
-                })();
-
-            var searchInput = document.getElementById('sent-search');
-            var emptyState = document.getElementById('sent-empty');
-            if (searchInput && emptyState) {
-                searchInput.addEventListener('input', function () {
-                    var q = searchInput.value.toLowerCase().trim();
-                    var visible = 0;
-                    document.querySelectorAll('.sent-row').forEach(function (row) {
-                        var match = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
-                        row.classList.toggle('hidden', !match);
-                        if (match) visible++;
-                    });
-                    emptyState.classList.toggle('hidden', visible > 0);
-                });
-            }
-        })();
-    </script>
-}

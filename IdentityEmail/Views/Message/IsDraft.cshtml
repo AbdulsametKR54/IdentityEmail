@@ -3,7 +3,14 @@
 @model List<Message>
 
 @{
-    ViewData["Title"] = "Taslaklar";
+    var activeCategoryName = ViewBag.ActiveCategoryName as string;
+    var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+    var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+    var categories = ViewBag.FilterCategories as List<Category> ?? new List<Category>();
+
+    ViewData["Title"] = !string.IsNullOrWhiteSpace(activeCategoryName)
+        ? $"Taslaklar · {activeCategoryName}"
+        : "Taslaklar";
     Layout = "~/Views/MessageLayout/Index.cshtml";
 
     var tr = new CultureInfo("tr-TR");
@@ -28,21 +35,97 @@
         var clean = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", " ").Trim();
         return clean.Length <= max ? clean : clean.Substring(0, max).TrimEnd() + "…";
     }
+
+    public string LabelDotClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
+    {
+        "iş ve kariyer" or "iş" => "bg-label-work",
+        "kişisel" => "bg-label-personal",
+        "önemli" => "bg-label-important",
+        "eğitim" => "bg-label-training",
+        "finans" or "destek" => "bg-label-finance",
+        "fatura" => "bg-label-training",
+        "sosyal ve etkinlik" => "bg-label-personal",
+        "bildirimler" or "duyurular" => "bg-label-important",
+        "teknoloji" => "bg-label-work",
+        _ => "bg-label-other"
+    };
 }
 
-<!-- Page Header -->
+<!-- Page Header & Filter -->
 <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-    <div class="flex items-center gap-gutter-md">
-        <h1 class="font-headline text-headline-lg text-on-surface">Taslaklar</h1>
+    <div class="flex flex-wrap items-center gap-gutter-md">
+        <h1 class="font-headline text-headline-lg text-on-surface">
+            @(string.IsNullOrWhiteSpace(activeCategoryName) ? "Taslaklar" : $"Taslaklar · {activeCategoryName}")
+        </h1>
         <span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md tabular-nums">
             <span id="draftsTotalCount">@totalDrafts</span> Taslak
         </span>
+
+        @if ((selectedCategoryId.HasValue && selectedCategoryId.Value > 0) || !string.IsNullOrWhiteSpace(searchTerm))
+        {
+            <a asp-controller="Message"
+               asp-action="IsDraft"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md hover:opacity-85 transition-opacity">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+                <span>Filtreyi Temizle</span>
+            </a>
+        }
     </div>
 
-    <a asp-controller="Message" asp-action="CreateMessage" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
-        <span class="font-label text-label-lg">Yeni Mesaj</span>
-    </a>
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+        <form id="draft-filter-form"
+              asp-controller="Message"
+              asp-action="IsDraft"
+              method="get"
+              class="flex flex-wrap items-center gap-gutter-sm">
+            <!-- Etiket Dropdown -->
+            <div class="relative min-w-44">
+                <select id="draft-category-filter"
+                        name="categoryId"
+                        aria-label="Etikete göre filtrele"
+                        class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+                    <option value="">Tüm Etiketler</option>
+                    @foreach (var cat in categories)
+                    {
+                        if (selectedCategoryId.HasValue && selectedCategoryId.Value == cat.CategoryId)
+                        {
+                            <option value="@cat.CategoryId" selected="selected">@cat.CategoryName</option>
+                        }
+                        else
+                        {
+                            <option value="@cat.CategoryId">@cat.CategoryName</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- Metin Arama Kutusu -->
+            <div class="relative w-60">
+                <span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input id="draft-search"
+                       name="search"
+                       type="text"
+                       value="@searchTerm"
+                       autocomplete="off"
+                       placeholder="Taslaklarda ara..."
+                       aria-label="Taslaklarda ara"
+                       class="w-full rounded border border-outline-variant bg-surface pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+            </div>
+
+            <!-- Yeşil Ara Butonu -->
+            <button id="draft-search-btn"
+                    type="submit"
+                    class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-success text-on-success hover:opacity-90 transition-colors duration-state-change shadow-sm cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                <span class="font-label text-label-lg">Ara</span>
+            </button>
+        </form>
+
+        <a asp-controller="Message" asp-action="CreateMessage" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_square</span>
+            <span class="font-label text-label-lg">Yeni Mesaj</span>
+        </a>
+    </div>
 </div>
 
 <!-- Drafts List Card -->
@@ -54,13 +137,24 @@
             {
                 var subject = string.IsNullOrWhiteSpace(draft.Subject) ? "(Konu Yok)" : draft.Subject;
                 var receiver = string.IsNullOrWhiteSpace(draft.ReceiverEmail) ? "Belirtilmedi" : draft.ReceiverEmail;
+                var categoryName = draft.Category?.CategoryName;
 
                 <li class="flex flex-wrap items-center justify-between gap-gutter-md px-gutter-md py-4 hover:bg-surface-container-low transition-colors duration-state-change">
                     <div class="flex flex-col gap-1 min-w-0 flex-1">
-                        <div class="flex items-center gap-gutter-sm">
+                        <div class="flex flex-wrap items-center gap-gutter-sm">
                             <span class="px-2 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm shrink-0">
                                 Taslak
                             </span>
+                            @if (!string.IsNullOrWhiteSpace(categoryName))
+                            {
+                                <a asp-controller="Message"
+                                   asp-action="IsDraft"
+                                   asp-route-categoryId="@draft.CategoryId"
+                                   class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant shrink-0 hover:bg-surface-container transition-colors">
+                                    <span class="w-2 h-2 rounded-full @LabelDotClass(categoryName)" aria-hidden="true"></span>
+                                    <span class="font-label text-label-sm text-on-surface-variant">@categoryName</span>
+                                </a>
+                            }
                             <a asp-controller="Message" asp-action="CreateMessage" asp-route-draftId="@draft.MessageId" class="font-label text-label-lg text-on-surface hover:underline truncate">
                                 @subject
                             </a>
@@ -104,8 +198,12 @@
     {
         <div class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
             <span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">drafts</span>
-            <span class="font-label text-label-lg text-on-surface">Henüz taslağınız yok</span>
-            <span class="font-body text-body-sm">Yeni mesaj oluştururken "Taslak Kaydet" ile kaydettiğiniz iletiler burada görünür.</span>
+            <span class="font-label text-label-lg text-on-surface">
+                @(selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm) ? "Filtrelere uygun taslak bulunamadı" : "Henüz taslağınız yok")
+            </span>
+            <span class="font-body text-body-sm">
+                @(selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm) ? "Etiket seçimini veya arama kelimesini değiştirip 'Ara' butonuna basabilirsiniz." : "Yeni mesaj oluştururken \"Taslak Kaydet\" ile kaydettiğiniz iletiler burada görünür.")
+            </span>
         </div>
     }
 </section>

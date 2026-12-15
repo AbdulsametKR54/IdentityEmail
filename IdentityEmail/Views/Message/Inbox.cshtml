@@ -3,13 +3,19 @@
 @model List<Message>
 
 @{
-	ViewData["Title"] = "Gelen Kutusu";
+	ViewData["Title"] = ViewBag.ActiveCategoryName != null
+		? $"Gelen Kutusu - {ViewBag.ActiveCategoryName}"
+		: "Gelen Kutusu";
 	Layout = "~/Views/MessageLayout/Index.cshtml";
 
 	var tr = new CultureInfo("tr-TR");
 	var totalCount = Model?.Count ?? 0;
 	var unreadCount = Model?.Count(x => !x.IsRead) ?? 0;
 	var starredIds = ViewBag.StarredMessageIds as List<int> ?? new List<int>();
+	var selectedCategoryId = ViewBag.SelectedCategoryId as int?;
+	var activeCategoryName = ViewBag.ActiveCategoryName as string;
+	var searchTerm = ViewBag.SearchTerm as string ?? string.Empty;
+	var categories = ViewBag.FilterCategories as List<Category> ?? new List<Category>();
 }
 
 @functions {
@@ -40,33 +46,95 @@
 
 	public string LabelDotClass(string? categoryName) => categoryName?.Trim().ToLower(Tr) switch
 	{
-		"iş" => "bg-label-work",
+		"iş ve kariyer" or "iş" => "bg-label-work",
 		"kişisel" => "bg-label-personal",
-		"önemli" => "bg-label-important",
-		"eğitim" => "bg-label-training",
 		"finans" => "bg-label-finance",
-		"destek" => "bg-label-finance",
-		"fatura" => "bg-label-training",
+		"sosyal ve etkinlik" => "bg-label-personal",
+		"bildirimler" or "duyurular" => "bg-label-important",
+		"eğitim" => "bg-label-training",
+		"alışveriş" or "seyahat" => "bg-label-other",
+		"teknoloji" => "bg-label-work",
 		_ => "bg-label-other"
 	};
 }
 
 <!-- Page Header -->
 <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-	<div class="flex items-center gap-gutter-md">
-		<h1 class="font-headline text-headline-lg text-on-surface">Gelen Kutusu</h1>
-		<div class="flex items-center gap-gutter-sm">
+	<div class="flex flex-wrap items-center gap-gutter-md">
+		<h1 class="font-headline text-headline-lg text-on-surface">
+			@(string.IsNullOrWhiteSpace(activeCategoryName) ? "Gelen Kutusu" : $"Gelen Kutusu · {activeCategoryName}")
+		</h1>
+		<div class="flex flex-wrap items-center gap-gutter-sm">
 			<span class="px-2.5 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant font-label text-label-md tabular-nums">
 				Toplam: <span id="totalCount">@totalCount</span>
 			</span>
 			<span class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label text-label-md tabular-nums">
 				Okunmamış: <span id="unreadCount">@unreadCount</span>
 			</span>
+			@if ((selectedCategoryId.HasValue && selectedCategoryId.Value > 0) || !string.IsNullOrWhiteSpace(searchTerm))
+			{
+				<a asp-controller="Message" asp-action="Inbox" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md hover:opacity-85 transition-opacity">
+					<span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span>
+					<span>Filtreyi Temizle</span>
+				</a>
+			}
 		</div>
 	</div>
 
-	<div class="flex items-center gap-gutter-sm">
-		<a asp-controller="Message" asp-action="Inbox" class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
+	<div class="flex flex-wrap items-center gap-gutter-sm">
+		<form id="inbox-filter-form"
+			  asp-controller="Message"
+			  asp-action="Inbox"
+			  method="get"
+			  class="flex flex-wrap items-center gap-gutter-sm">
+			<!-- Etiket Dropdown -->
+			<div class="relative min-w-44">
+				<select id="inbox-category-filter"
+						name="categoryId"
+						aria-label="Etikete göre filtrele"
+						class="w-full rounded border border-outline-variant bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+					<option value="">Tüm Etiketler</option>
+					@foreach (var cat in categories)
+					{
+						if (selectedCategoryId.HasValue && selectedCategoryId.Value == cat.CategoryId)
+						{
+							<option value="@cat.CategoryId" selected="selected">@cat.CategoryName</option>
+						}
+						else
+						{
+							<option value="@cat.CategoryId">@cat.CategoryName</option>
+						}
+					}
+				</select>
+			</div>
+
+			<!-- Metin Arama Kutusu -->
+			<div class="relative w-60">
+				<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+				<input id="inbox-search"
+					   name="search"
+					   type="text"
+					   value="@searchTerm"
+					   autocomplete="off"
+					   placeholder="Gelen kutusunda ara..."
+					   aria-label="Gelen kutusunda ara"
+					   class="w-full rounded border border-outline-variant bg-surface pl-9 pr-gutter-md py-gutter-sm font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors duration-state-change">
+			</div>
+
+			<!-- Yeşil Ara Butonu -->
+			<button id="inbox-search-btn"
+					type="submit"
+					class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-success text-on-success hover:opacity-90 transition-colors duration-state-change shadow-sm cursor-pointer">
+				<span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+				<span class="font-label text-label-lg">Ara</span>
+			</button>
+		</form>
+
+		<a asp-controller="Message"
+		   asp-action="Inbox"
+		   asp-route-categoryId="@selectedCategoryId"
+		   asp-route-search="@searchTerm"
+		   class="inline-flex items-center gap-1.5 px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors duration-state-change shadow-sm">
 			<span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
 			<span class="font-label text-label-lg">Yenile</span>
 		</a>
@@ -109,10 +177,13 @@
 
 						@if (!string.IsNullOrWhiteSpace(categoryName))
 						{
-							<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-outline-variant shrink-0 @(isUnread ? "bg-surface text-on-surface" : "bg-surface-container-low text-on-surface-variant")">
+							<a asp-controller="Message"
+							   asp-action="Inbox"
+							   asp-route-categoryId="@mail.CategoryId"
+							   class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-outline-variant shrink-0 hover:bg-surface-container transition-colors @(isUnread ? "bg-surface text-on-surface" : "bg-surface-container-low text-on-surface-variant")">
 								<span class="w-2 h-2 rounded-full @LabelDotClass(categoryName)" aria-hidden="true"></span>
 								<span class="font-label text-label-sm">@categoryName</span>
-							</span>
+							</a>
 						}
 
 						<time datetime="@mail.SendDate.ToString("s")" title="@mail.SendDate.ToString("dd MMMM yyyy HH:mm", tr)" class="tabular-nums text-right w-16 @(isUnread ? "font-label text-label-md text-primary" : "font-body text-body-sm text-on-surface-variant")">
@@ -127,8 +198,12 @@
 	{
 		<div class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm text-on-surface-variant">
 			<span class="material-symbols-outlined text-[36px] text-outline" aria-hidden="true">inbox</span>
-			<span class="font-label text-label-lg text-on-surface">Gelen kutunuzda mesaj bulunamadı</span>
-			<span class="font-body text-body-sm">Yeni mesaj geldiğinde burada listelenecektir.</span>
+			<span class="font-label text-label-lg text-on-surface">
+				@(selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm) ? "Filtrelere uygun mesaj bulunamadı" : "Gelen kutunuzda mesaj bulunamadı")
+			</span>
+			<span class="font-body text-body-sm">
+				@(selectedCategoryId.HasValue || !string.IsNullOrWhiteSpace(searchTerm) ? "Etiket seçimini veya arama kelimesini değiştirip 'Ara' butonuna basabilirsiniz." : "Yeni mesaj geldiğinde burada listelenecektir.")
+			</span>
 		</div>
 	}
 </section>

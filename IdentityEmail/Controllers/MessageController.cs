@@ -1,9 +1,12 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 using IdentityEmail.Context;
 using IdentityEmail.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace IdentityEmail.Controllers
@@ -13,12 +16,23 @@ namespace IdentityEmail.Controllers
     {
         private readonly EmailContext _context;
         private readonly UserManager<AppUser> _userManager;
+
         public MessageController(EmailContext context, UserManager<AppUser> userManager)
         {
             _context = context;
             _userManager = userManager;
         }
-        public async Task<IActionResult> Inbox()
+
+        private async Task LoadCategoriesViewBag(int? selectedCategoryId = null)
+        {
+            var categories = await _context.Categories
+                .OrderBy(c => c.CategoryId)
+                .ToListAsync();
+
+            ViewBag.Categories = new SelectList(categories, "CategoryId", "CategoryName", selectedCategoryId);
+        }
+
+        public async Task<IActionResult> Inbox(int? categoryId = null, string? search = null)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
@@ -27,7 +41,7 @@ namespace IdentityEmail.Controllers
             }
 
             var deletedMessageIds = await _context.MessageUsers
-                .Where(mu => mu.UserId == user.Id && mu.IsDeleted || mu.UserId == null)
+                .Where(mu => (mu.UserId == user.Id && mu.IsDeleted) || mu.UserId == null)
                 .Select(mu => mu.MessageId)
                 .ToListAsync();
 
@@ -36,15 +50,51 @@ namespace IdentityEmail.Controllers
                 .Select(mu => mu.MessageId)
                 .ToListAsync();
 
-            var messageList = await _context.Messages.Where(m => m.ReceiverEmail == user.Email && !deletedMessageIds.Contains(m.MessageId) && !m.IsDraft)
+            var query = _context.Messages
+                .Include(m => m.Category)
+                .Where(m => m.ReceiverEmail == user.Email &&
+                            !deletedMessageIds.Contains(m.MessageId) &&
+                            !m.IsDraft);
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(m => m.CategoryId == categoryId.Value);
+
+                var activeCategory = await _context.Categories
+                    .FirstOrDefaultAsync(c => c.CategoryId == categoryId.Value);
+
+                if (activeCategory != null)
+                {
+                    ViewBag.ActiveCategoryName = activeCategory.CategoryName;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(m =>
+                    (m.Subject != null && m.Subject.ToLower().Contains(term)) ||
+                    (m.MessageDetail != null && m.MessageDetail.ToLower().Contains(term)) ||
+                    (m.SenderEmail != null && m.SenderEmail.ToLower().Contains(term)) ||
+                    (m.Category != null && m.Category.CategoryName.ToLower().Contains(term)));
+            }
+
+            var messageList = await query
                 .OrderByDescending(m => m.SendDate)
                 .ToListAsync();
 
+            ViewBag.FilterCategories = await _context.Categories
+                .OrderBy(c => c.CategoryId)
+                .ToListAsync();
+
             ViewBag.StarredMessageIds = starredMessageIds;
+            ViewBag.SelectedCategoryId = categoryId;
+            ViewBag.SearchTerm = search;
 
             return View(messageList);
         }
-        public async Task<IActionResult> SendBox()
+
+        public async Task<IActionResult> SendBox(int? categoryId = null, string? search = null)
         {
             var value = await _userManager.GetUserAsync(User);
             if (value == null)
@@ -52,24 +102,92 @@ namespace IdentityEmail.Controllers
                 return View(null);
             }
 
-
             var deletedMessageIds = await _context.MessageUsers
-                .Where(mu => mu.UserId == value.Id && mu.IsDeleted || mu.UserId == null)
+                .Where(mu => (mu.UserId == value.Id && mu.IsDeleted) || mu.UserId == null)
                 .Select(mu => mu.MessageId)
                 .ToListAsync();
 
-
-            var messageList = await _context.Messages.Where(m => m.SenderEmail == value.Email && !deletedMessageIds.Contains(m.MessageId) && !m.IsDraft)
+            var query = _context.Messages
+                .Include(m => m.Category)
                 .Include(m => m.MessageUsers.Where(mu => mu.UserId == value.Id && !mu.IsDeleted))
+                .Where(m => m.SenderEmail == value.Email &&
+                            !deletedMessageIds.Contains(m.MessageId) &&
+                            !m.IsDraft);
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(m => m.CategoryId == categoryId.Value);
+
+                var activeCategory = await _context.Categories
+                    .FirstOrDefaultAsync(c => c.CategoryId == categoryId.Value);
+
+                if (activeCategory != null)
+                {
+                    ViewBag.ActiveCategoryName = activeCategory.CategoryName;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(m =>
+                    (m.Subject != null && m.Subject.ToLower().Contains(term)) ||
+                    (m.MessageDetail != null && m.MessageDetail.ToLower().Contains(term)) ||
+                    (m.ReceiverEmail != null && m.ReceiverEmail.ToLower().Contains(term)) ||
+                    (m.Category != null && m.Category.CategoryName.ToLower().Contains(term)));
+            }
+
+            var messageList = await query
                 .OrderByDescending(m => m.SendDate)
                 .ToListAsync();
 
+            ViewBag.FilterCategories = await _context.Categories
+                .OrderBy(c => c.CategoryId)
+                .ToListAsync();
 
-            if (messageList != null)
+            ViewBag.SelectedCategoryId = categoryId;
+            ViewBag.SearchTerm = search;
+
+            return View(messageList);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Search(string? q)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            ViewBag.SearchQuery = q ?? string.Empty;
+
+            if (user == null || string.IsNullOrWhiteSpace(user.Email))
             {
-                return View(messageList);
+                return View(new List<Message>());
             }
-            return View();
+
+            var queryText = q?.Trim();
+            if (string.IsNullOrWhiteSpace(queryText))
+            {
+                return View(new List<Message>());
+            }
+
+            var deletedMessageIds = await _context.MessageUsers
+                .Where(mu => (mu.UserId == user.Id && mu.IsDeleted) || mu.UserId == null)
+                .Select(mu => mu.MessageId)
+                .ToListAsync();
+
+            var term = queryText.ToLower();
+
+            var results = await _context.Messages
+                .Include(m => m.Category)
+                .Where(m => !deletedMessageIds.Contains(m.MessageId) &&
+                            (m.ReceiverEmail == user.Email || m.SenderEmail == user.Email) &&
+                            ((m.Subject != null && m.Subject.ToLower().Contains(term)) ||
+                             (m.MessageDetail != null && m.MessageDetail.ToLower().Contains(term)) ||
+                             (m.SenderEmail != null && m.SenderEmail.ToLower().Contains(term)) ||
+                             (m.ReceiverEmail != null && m.ReceiverEmail.ToLower().Contains(term)) ||
+                             (m.Category != null && m.Category.CategoryName.ToLower().Contains(term))))
+                .OrderByDescending(m => m.SendDate)
+                .ToListAsync();
+
+            return View(results);
         }
 
         [HttpGet]
@@ -86,11 +204,15 @@ namespace IdentityEmail.Controllers
 
                 if (draft != null)
                 {
+                    await LoadCategoriesViewBag(draft.CategoryId > 0 ? draft.CategoryId : 1);
                     return View(draft);
                 }
             }
 
-            var model = new Message();
+            var model = new Message
+            {
+                CategoryId = 1
+            };
 
             if (!string.IsNullOrWhiteSpace(replyTo))
             {
@@ -105,6 +227,7 @@ namespace IdentityEmail.Controllers
 
                 if (original != null)
                 {
+                    model.CategoryId = original.CategoryId > 0 ? original.CategoryId : 1;
                     model.Subject = original.Subject.StartsWith("İlt:", StringComparison.OrdinalIgnoreCase)
                         ? original.Subject
                         : $"İlt: {original.Subject}";
@@ -118,6 +241,7 @@ namespace IdentityEmail.Controllers
                 }
             }
 
+            await LoadCategoriesViewBag(model.CategoryId);
             return View(model);
         }
 
@@ -133,7 +257,8 @@ namespace IdentityEmail.Controllers
                     message.SendDate = DateTime.Now;
                     message.SenderEmail = values.Email;
                     message.IsRead = false;
-                    message.CategoryId = 1;
+                    message.IsDraft = false;
+                    message.CategoryId = message.CategoryId > 0 ? message.CategoryId : 1;
                     _context.Messages.Add(message);
                     await _context.SaveChangesAsync();
                     TempData["SuccessMessage"] = "İletiniz başarıyla gönderildi.";
@@ -145,6 +270,7 @@ namespace IdentityEmail.Controllers
                 ModelState.AddModelError(nameof(message.ReceiverEmail), "Bu e-posta adresine sahip kayıtlı kullanıcı bulunamadı.");
             }
 
+            await LoadCategoriesViewBag(message.CategoryId > 0 ? message.CategoryId : 1);
             return View(message);
         }
 
@@ -187,7 +313,6 @@ namespace IdentityEmail.Controllers
             }
 
             return View(message);
-
         }
 
         [HttpPost]
@@ -226,7 +351,6 @@ namespace IdentityEmail.Controllers
                 .ToListAsync();
             return View(messages);
         }
-
 
         [HttpPost]
         public async Task<IActionResult> MarkedMessage(int id)
@@ -276,7 +400,6 @@ namespace IdentityEmail.Controllers
             return RedirectToAction("MarkedMessage");
         }
 
-
         [HttpGet]
         public async Task<IActionResult> DeletedMessage()
         {
@@ -291,7 +414,6 @@ namespace IdentityEmail.Controllers
                 .ToListAsync();
             return View(messages);
         }
-
 
         [HttpPost]
         public async Task<IActionResult> DeletedMessage(int id)
@@ -362,7 +484,6 @@ namespace IdentityEmail.Controllers
             return RedirectToAction("DeletedMessage");
         }
 
-
         [HttpPost]
         public async Task<IActionResult> PermanentDeleteMessage(int id)
         {
@@ -385,16 +506,52 @@ namespace IdentityEmail.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> IsDraft()
+        public async Task<IActionResult> IsDraft(int? categoryId = null, string? search = null)
         {
             var user = await _userManager.GetUserAsync(User);
             if (user == null)
             {
                 return View(null);
             }
-            var messages = await _context.Messages.Where(m => m.SenderEmail == user.Email && m.IsDraft == true)
+
+            var query = _context.Messages
+                .Include(m => m.Category)
+                .Where(m => m.SenderEmail == user.Email && m.IsDraft == true);
+
+            if (categoryId.HasValue && categoryId.Value > 0)
+            {
+                query = query.Where(m => m.CategoryId == categoryId.Value);
+
+                var activeCategory = await _context.Categories
+                    .FirstOrDefaultAsync(c => c.CategoryId == categoryId.Value);
+
+                if (activeCategory != null)
+                {
+                    ViewBag.ActiveCategoryName = activeCategory.CategoryName;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(m =>
+                    (m.Subject != null && m.Subject.ToLower().Contains(term)) ||
+                    (m.MessageDetail != null && m.MessageDetail.ToLower().Contains(term)) ||
+                    (m.ReceiverEmail != null && m.ReceiverEmail.ToLower().Contains(term)) ||
+                    (m.Category != null && m.Category.CategoryName.ToLower().Contains(term)));
+            }
+
+            var messages = await query
                 .OrderByDescending(m => m.SendDate)
                 .ToListAsync();
+
+            ViewBag.FilterCategories = await _context.Categories
+                .OrderBy(c => c.CategoryId)
+                .ToListAsync();
+
+            ViewBag.SelectedCategoryId = categoryId;
+            ViewBag.SearchTerm = search;
+
             return View(messages);
         }
 
@@ -410,6 +567,7 @@ namespace IdentityEmail.Controllers
             var receiver = message.ReceiverEmail?.Trim() ?? string.Empty;
             var subject = string.IsNullOrWhiteSpace(message.Subject) ? "(Konu Yok)" : message.Subject.Trim();
             var detail = message.MessageDetail?.Trim() ?? string.Empty;
+            var selectedCategoryId = message.CategoryId > 0 ? message.CategoryId : 1;
 
             if (message.MessageId > 0)
             {
@@ -423,6 +581,7 @@ namespace IdentityEmail.Controllers
                     existingDraft.ReceiverEmail = receiver;
                     existingDraft.Subject = subject;
                     existingDraft.MessageDetail = detail;
+                    existingDraft.CategoryId = selectedCategoryId;
                     existingDraft.SendDate = DateTime.Now;
                     existingDraft.IsDraft = true;
 
@@ -440,7 +599,7 @@ namespace IdentityEmail.Controllers
                 MessageDetail = detail,
                 SendDate = DateTime.Now,
                 IsRead = false,
-                CategoryId = 1,
+                CategoryId = selectedCategoryId,
                 IsDraft = true
             };
 
